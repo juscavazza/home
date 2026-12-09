@@ -1,9 +1,27 @@
-# Mandarim em Casa
+# Alencar's Home
 
-App de estudos de mandarim para Julia e Paulinho, com trilha HSK 1–6, flashcards com repetição espaçada, exercícios (vocabulário, gramática, leitura, escrita, audição, tons, caligrafia e fala), plano de estudos e progresso separado para cada um.
+O app da casa: finanças, tarefas, agenda, atividades, **inglês** e **mandarim**, num lugar só.
+Cada pessoa entra com o próprio login, e tudo que um lança o outro vê, com o nome de quem lançou.
 
-Abra o `index.html` no navegador ou acesse pelo GitHub Pages.
+## Arquivos
 
-- O progresso fica salvo no navegador de cada aparelho.
-- O exercício de fala usa o reconhecimento de voz do navegador (Chrome ou Edge).
-- A estrutura de cursos (`COURSES`) aceita outros idiomas e exames.
+| Arquivo | O que é |
+| --- | --- |
+| `index.html` | Início, Finanças, Tarefas, Agenda e Atividades |
+| `ingles.html` | Inglês: prova de nível, trilha, jogos, fala e leitura |
+| `mandarim.html` | Mandarim: trilha HSK, flashcards, tons, caligrafia e fala |
+| `store.js` | Login e dados (Supabase no GitHub; banco do Claude no claude.ai) |
+| `config.js` | URL e chave do Supabase e e-mails de login |
+| `schema.sql` | Cria a tabela e as regras de acesso no Supabase |
+
+## Ligar o Supabase
+
+1. No Supabase, **SQL Editor** → cole `schema.sql` (com os dois e-mails) → **Run**.
+2. **Authentication → Users → Add user**: crie o login da Julia e o do Paulinho (e-mail e senha).
+3. **Authentication → Sign In / Providers**: desligue “Allow new users to sign up”.
+4. **Project Settings → API**: copie a *Project URL* e a chave *anon public* para `config.js`, junto com os dois e-mails.
+
+## Publicar
+
+**Settings → Pages** → Branch `main`, pasta `/ (root)` → Save.
+O app fica em `https://juscavazza.github.io/home/`. No celular, abra o link e use “Adicionar à tela de início”.

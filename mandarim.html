@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mandarim em Casa</title>
+<meta name="claude:search" content="App de estudo de mandarim para duas pessoas, com trilha HSK 1 a 6, flashcards com repetição espaçada, exercícios de tons, escuta, pinyin e caligrafia, e análise de pronúncia. Cada pessoa tem seu perfil e progresso. Visual em preto e branco, parecido com um caderno de caligrafia chinês.">
+<script src="config.js"></script>
+<script src="store.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Noto+Sans+SC:wght@400;500&family=Noto+Serif+SC:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: caloroso e pessoal — o caderno de estudos de duas pessoas da mesma casa
+   IDEA: o caderno de caligrafia chinês: todo caractere mora num quadriculado 田字格
+   PICTURE: a palavra do dia grande no 田字格, ao lado do anel da meta diária
+   COLOUR and TYPE: preto e branco, como o resto do Home Alencar; Inter + Noto Serif SC
+   LAYOUT: faixa do perfil no topo, abas, cartões que empilham no celular */
+:root{color-scheme:light dark;--bad:light-dark(#b92f4a,#ff8aa0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-p=julia]{--a:light-dark(#101418,#f2f4f5);--a2:light-dark(#5d6870,#98a3ab);--soft:light-dark(#eef1f3,#22272b);--bg:light-dark(#f5f6f7,#101214);--card:light-dark(#fff,#1b1f22);--ink:light-dark(#101418,#f2f4f5);--mute:light-dark(#5d6870,#98a3ab);--on:light-dark(#fff,#101214);--band:#101214;--line:light-dark(#dfe4e8,#2a3035)}
+body[data-p=paulinho]{--a:light-dark(#101418,#f2f4f5);--a2:light-dark(#5d6870,#98a3ab);--soft:light-dark(#eef1f3,#22272b);--bg:light-dark(#f5f6f7,#101214);--card:light-dark(#fff,#1b1f22);--ink:light-dark(#101418,#f2f4f5);--mute:light-dark(#5d6870,#98a3ab);--on:light-dark(#fff,#101214);--band:#101214;--line:light-dark(#dfe4e8,#2a3035)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;transition:background .3s}
+.zh{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding-inline:max(4vw,16px)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--a2);outline-offset:2px}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,40px);font-weight:600}
+h2{font-size:22px;font-weight:600}
+h3{font-size:17px;font-weight:600}
+small,.mute{color:var(--mute)}
+.top{background:var(--band);color:#fff;transition:background .3s}
+.toprow{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding-block:16px 10px}
+.brand{display:flex;gap:12px;align-items:center}
+.brand b{display:block;font-size:19px}.brand small{color:#ffffffbb;font-size:13px}
+.seal{width:44px;height:44px;border-radius:10px;background:#fff;color:var(--band);display:grid;place-items:center;font:600 26px "Noto Serif SC",serif}
+.who{display:flex;gap:8px;background:#ffffff1f;padding:5px;border-radius:16px}
+.who button{display:flex;gap:9px;align-items:center;border:0;background:transparent;color:#fff;padding:6px 14px 6px 6px;border-radius:12px;min-height:48px;text-align:left}
+.who button[aria-selected=true]{background:#fff;color:#101214}
+.who b{display:block;font-size:15px;line-height:1.1}.who small{color:inherit;opacity:.75;font-size:12px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff}
+.av.j{background:linear-gradient(135deg,#d5dbe0,#5d6870)}.av.p{background:linear-gradient(135deg,#8c99a3,#2a3035)}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;background:transparent;color:#ffffffc8;padding:12px 14px;border-bottom:3px solid transparent;font-weight:500;min-height:44px}
+.tabs button[aria-current=true]{color:#fff;border-color:#fff}
+main{padding-block:26px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{justify-content:space-between}
+.btn{border:0;border-radius:12px;background:var(--a);color:var(--on);padding:10px 18px;min-height:44px;font-weight:600}
+.btn.ghost{background:var(--soft);color:var(--a)}
+.btn.line{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.pill{display:inline-block;background:var(--soft);color:var(--a);border-radius:99px;padding:3px 11px;font-size:13px;font-weight:600}
+.head{margin-bottom:18px}
+.head p{margin:6px 0 0;color:var(--mute)}
+/* 田字格 */
+.tzrow{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tzg{position:relative;width:var(--s,96px);aspect-ratio:1;border:2px solid var(--a2);background:var(--card);display:grid;place-items:center;font:600 calc(var(--s,96px)*.68)/1 "Noto Serif SC","Noto Sans SC",serif;color:var(--ink)}
+.tzg::before,.tzg::after{content:"";position:absolute;inset:0;pointer-events:none}
+.tzg::before{background:linear-gradient(var(--a2),var(--a2)) center/100% 1px no-repeat,linear-gradient(var(--a2),var(--a2)) center/1px 100% no-repeat;opacity:.55}
+.tzg::after{background:linear-gradient(to top right,transparent calc(50% - .6px),var(--a2) 50%,transparent calc(50% + .6px)),linear-gradient(to top left,transparent calc(50% - .6px),var(--a2) 50%,transparent calc(50% + .6px));opacity:.3}
+.tzg span{position:relative;z-index:1}
+/* hoje */
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.wod{background:var(--soft);border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;min-height:340px}
+.wod .py{font-size:22px;color:var(--a);font-weight:600}
+.wod .m{font-size:18px}
+.wod .iconbtn{background:var(--card)}
+.ringbox{display:flex;flex-direction:column;gap:14px}
+.ringrow{display:flex;gap:18px;align-items:center}
+.ring{width:132px;height:132px;flex:none}
+.ring circle{fill:none;stroke-width:12}
+.ring .bgc{stroke:var(--soft)}.ring .fg{stroke:var(--a);stroke-linecap:round;transition:stroke-dashoffset .8s}
+.big{font-size:clamp(30px,5vw,44px);font-weight:700;line-height:1;color:var(--a)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:8px 14px;align-items:center}
+.kv b{font-variant-numeric:tabular-nums;text-align:right}
+.banner{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--a);color:var(--on);border-radius:16px;padding:14px 18px;margin-bottom:16px}
+.banner .btn{background:var(--on);color:var(--a)}
+.check{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.check:first-of-type{border-top:0}
+.check input{width:22px;height:22px;accent-color:var(--a);flex:none;margin-top:2px}
+.check.done span{text-decoration:line-through;color:var(--mute)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:130px;margin-top:10px}
+.week div{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;height:100%;font-size:13px;color:var(--mute)}
+.week i{display:block;width:100%;max-width:34px;border-radius:8px 8px 3px 3px;background:var(--a2);min-height:4px}
+.week .t i{background:var(--a)}
+/* barras */
+.bar{height:10px;border-radius:99px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--a);border-radius:99px;transition:width .6s}
+.brow{display:grid;grid-template-columns:minmax(90px,150px) 1fr 54px;gap:12px;align-items:center;padding:7px 0}
+.brow b{text-align:right;font-variant-numeric:tabular-nums}
+/* trilha */
+.lvl{position:relative;padding-left:58px;padding-bottom:22px}
+.lvl::before{content:"";position:absolute;left:21px;top:46px;bottom:0;width:3px;background:var(--line)}
+.lvl:last-child::before{display:none}
+.lvn{position:absolute;left:0;top:0;width:45px;height:45px;border-radius:50%;background:var(--soft);color:var(--a);display:grid;place-items:center;font-weight:700;font-size:18px;border:3px solid var(--a2)}
+.lvl.cur .lvn{background:var(--a);color:var(--on);border-color:var(--a)}
+.unit{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.unit button{width:30px;height:30px;flex:none;border-radius:50%;border:2px solid var(--a2);background:transparent;display:grid;place-items:center;padding:0;color:var(--on)}
+.unit button[aria-pressed=true]{background:var(--a);border-color:var(--a)}
+.unit div{flex:1}.unit small{display:block}
+details summary{cursor:pointer;color:var(--a);font-weight:600;padding:10px 0;min-height:44px;display:flex;align-items:center}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:7px 8px;border-bottom:1px solid var(--line)}
+td.h{font-size:20px}
+.st{font-size:12px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.st.n{background:var(--soft);color:var(--mute)}.st.l{background:var(--soft);color:var(--a)}.st.d{background:var(--a);color:var(--on)}
+.tscroll{max-height:420px;overflow:auto}
+/* flashcards */
+.fc{max-width:620px;margin:0 auto;text-align:center}
+.face{min-height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 18px;box-shadow:0 14px 30px -22px var(--a)}
+.face .py{font-size:24px;color:var(--a);font-weight:600}
+.face .m{font-size:20px}
+.face .q{font-size:26px;font-weight:600}
+.rates{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.rates button{border:0;border-radius:14px;padding:10px 4px;min-height:58px;background:var(--soft);color:var(--ink);font-weight:600}
+.rates button small{display:block;font-weight:400;font-size:12px}
+.rates button.r0{color:var(--bad)}
+.rates button.r2{background:var(--a);color:var(--on)}.rates button.r2 small{color:inherit;opacity:.8}
+.ico{width:20px;height:20px;vertical-align:-4px}
+.iconbtn{border:0;background:var(--soft);color:var(--a);border-radius:50%;width:46px;height:46px;display:inline-grid;place-items:center}
+.seg{display:inline-flex;background:var(--soft);border-radius:12px;padding:4px}
+.seg button{border:0;background:transparent;padding:7px 12px;border-radius:9px;min-height:38px;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--a);font-weight:600}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:end}
+label.f{display:grid;gap:5px;font-size:14px;color:var(--mute)}
+input[type=text],input[type=date],input[type=time],input[type=number],select{font-size:16px;padding:10px 12px;border-radius:11px;border:1.5px solid var(--line);background:var(--card);min-height:44px;width:100%}
+/* exercícios */
+.tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:18px;min-height:150px}
+.tile:hover{border-color:var(--a2)}
+.tile .glyph{font:600 30px "Noto Serif SC",serif;color:var(--a);background:var(--soft);width:54px;height:54px;border-radius:14px;display:grid;place-items:center}
+.tile b{font-size:17px}.tile small{font-size:14px}
+.qcard{max-width:720px;margin:0 auto}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:16px}
+.opt{border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:12px 14px;min-height:54px;text-align:left;font-size:17px}
+.opt:hover:not(:disabled){border-color:var(--a)}
+.opt.ok{background:var(--a);border-color:var(--a);color:var(--on)}
+.opt.no{border-color:var(--bad);color:var(--bad)}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--soft)}
+.fb.no{border-left:4px solid var(--bad)}.fb.ok{border-left:4px solid var(--a)}
+.passage{background:var(--soft);border-radius:14px;padding:16px 18px;font-size:19px;line-height:1.9}
+.sent{font-size:26px;text-align:center;padding:16px 0}
+.tone svg{width:40px;height:26px;vertical-align:middle;margin-right:4px}
+.tone svg path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.canvasbox{position:relative;width:min(320px,80vw);margin:10px auto}
+.canvasbox .tzg{--s:min(320px,80vw);color:var(--a2)}
+.canvasbox .tzg span{opacity:.28}
+.canvasbox.hide .tzg span{opacity:0}
+.canvasbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:2}
+/* fala */
+.mic{width:88px;height:88px;border-radius:50%;border:0;background:var(--a);color:var(--on);display:inline-grid;place-items:center;margin:18px auto 6px;box-shadow:0 10px 24px -12px var(--a)}
+.mic svg{width:38px;height:38px}
+.mic.on{animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px color-mix(in srgb,var(--a) 18%,transparent)}}
+.heard{background:var(--soft);border-radius:14px;padding:12px 16px;margin-top:14px;text-align:left;min-height:64px}
+.heard div{font-size:22px;min-height:32px}
+.marks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.marks span{padding:4px 10px;border-radius:10px;font-size:24px;font-weight:600}
+.marks .ok{background:var(--a);color:var(--on)}.marks .no{border:2px dashed var(--bad);color:var(--bad)}
+.score{font-size:48px;font-weight:700;color:var(--a);line-height:1}
+.ai{text-align:left;margin-top:14px}
+.ai ul{margin:8px 0 0;padding-left:20px}
+/* progresso */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi b{display:block;font-size:30px;line-height:1.1;color:var(--a);font-variant-numeric:tabular-nums}
+.heat{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:360px}
+.heat i{aspect-ratio:1;border-radius:6px;background:var(--soft);display:block}
+.heat .lbl{font-size:12px;color:var(--mute);text-align:center;aspect-ratio:auto}
+.sched{list-style:none;margin:0;padding:0}
+.sched li{display:grid;grid-template-columns:70px 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.sched li.t{color:var(--a);font-weight:600}
+.empty{text-align:center;padding:40px 16px}
+.empty .tzg{margin:0 auto 14px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:var(--a);color:var(--on);padding:10px 18px;border-radius:99px;font-weight:600;transition:transform .3s;z-index:9}
+.toast{visibility:hidden}.toast.on{transform:translateX(-50%);visibility:visible}
+footer{font-size:13px;color:var(--mute);padding-bottom:30px}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.wod{min-height:280px}}
+@media(max-width:600px){.who button{padding-right:10px}.who small{display:none}.ringrow{flex-direction:column;align-items:flex-start}.rates button{font-size:14px}.brow{grid-template-columns:90px 1fr 46px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body data-p="julia">
+<header class="top">
+  <div class="wrap toprow">
+    <div class="brand"><a href="index.html" style="color:#fff;text-decoration:none;font-size:14px;padding:10px 4px;white-space:nowrap">‹ Início</a><div class="seal zh">学</div><div><b>Mandarim em Casa</b><small id="sync">Carregando…</small></div></div>
+    <div class="who" role="tablist" aria-label="Quem está estudando">
+      <button role="tab" data-act="who" data-k="julia" aria-selected="true"><span class="av j">J</span><span><b>Julia</b><small class="zh">朱莉娅</small></span></button>
+      <button role="tab" data-act="who" data-k="paulinho" aria-selected="false"><span class="av p">P</span><span><b>Paulinho</b><small class="zh">保利尼奥</small></span></button>
+    </div>
+  </div>
+  <nav class="wrap tabs" id="tabs" aria-label="Seções">
+    <button data-act="view" data-k="hoje">Hoje</button>
+    <button data-act="view" data-k="trilha">Trilha</button>
+    <button data-act="view" data-k="cards">Flashcards</button>
+    <button data-act="view" data-k="ex">Exercícios</button>
+    <button data-act="view" data-k="plano">Plano</button>
+    <button data-act="view" data-k="prog">Progresso</button>
+  </nav>
+</header>
+<main class="wrap" id="app"><p>Carregando…</p></main>
+<footer class="wrap">Banco de palavras de exemplo com o vocabulário dos níveis HSK 1 a 3 (lista clássica de 6 níveis); nos níveis 4 a 6 a trilha traz a gramática e você adiciona suas palavras nos Flashcards.</footer>
+<div class="toast" id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dkey=(d=new Date())=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addD=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return dkey(new Date(y,m-1,d+n))};
+const diffD=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+const today=()=>dkey();
+const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+const fmtD=k=>{const [y,m,d]=k.split('-');return d+'/'+m};
+const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+/* ---------- conteúdo ---------- */
+const W=(c,lv,s)=>s.split(';').map(x=>{const [h,p,m]=x.split('|');return {id:c+':'+h,h,p,m,lv}});
+const COURSES={
+zh:{name:'Mandarim',exam:'HSK',tts:'zh-CN',tones:true,hanzi:true,glyph:'中',
+levels:[
+{n:1,label:'HSK 1',off:150,units:[['Cumprimentos e apresentações','你好 · 我叫… · 是 · 吗'],['Números, idade e datas','一 a 十 · 岁 · 月/号 · 星期'],['Família e pessoas','有/没有 · 的 (posse) · 个'],['Comida e bebida','想 · 吃/喝 · 呢'],['Compras e dinheiro','多少钱 · 块 · 本/个'],['Lugares e posição','在 · 哪儿 · 里/前面/后面'],['Tempo, clima e horas','点/分钟 · 太…了 · 怎么样']]},
+{n:2,label:'HSK 2',off:150,units:[['Rotina diária','正在…呢 · 了 (ação concluída)'],['Comparações','比 · 没有…那么 · 最'],['Experiências','过 · 已经…了'],['Transporte e distância','从…到 · 离 · 坐'],['Corpo e saúde','生病 · 觉得 · 因为…所以…'],['Convites e sugestões','吧 · 一起 · 要/可以'],['Como algo é feito','得 (complemento de grau)']]},
+{n:3,label:'HSK 3',off:300,units:[['Construção com 把','把 + objeto + verbo + complemento'],['Voz passiva','被 · 叫/让'],['Complementos de resultado e direção','完/好/到 · 上来/下去'],['Cada vez mais','越…越… · 越来越'],['Condições','如果…就… · 只要…就…'],['Além de / exceto','除了…以外,还/都…'],['Escola, trabalho e planos','打算 · 必须 · 应该']]},
+{n:4,label:'HSK 4',off:600,units:[['Ênfase','连…都/也… · 是…的'],['Duas qualidades','既…又… · 一边…一边…'],['Concessão','虽然…但是… · 尽管'],['Sem importar','不管…都… · 无论'],['Opinião e argumentação','我认为 · 对…来说'],['Cultura e viagens','textos de 300+ caracteres']]},
+{n:5,label:'HSK 5',off:1300,units:[['Hipóteses fortes','即使…也… · 哪怕'],['Perguntas retóricas','难道…吗? · 何必'],['Registro formal','于 · 之 · 以'],['Notícias e sociedade','leitura de jornal simplificado'],['Redação','texto de 80 caracteres']]},
+{n:6,label:'HSK 6',off:2500,units:[['Chengyu (成语)','expressões de 4 caracteres'],['Conectivos avançados','何况 · 况且 · 以至于'],['Textos argumentativos','resumo de 400 caracteres'],['Literatura e cultura','contos e ensaios curtos'],['Simulado completo','prova no tempo real']]}],
+words:[
+...W('zh',1,"爱|ài|amar;八|bā|oito;爸爸|bàba|pai;杯子|bēizi|copo;北京|Běijīng|Pequim;本|běn|classificador de livros;不|bù|não;菜|cài|prato, comida;茶|chá|chá;吃|chī|comer;出租车|chūzūchē|táxi;打电话|dǎ diànhuà|telefonar;大|dà|grande;点|diǎn|hora (no relógio);电脑|diànnǎo|computador;电视|diànshì|televisão;电影|diànyǐng|filme;东西|dōngxi|coisa;都|dōu|todos, ambos;读|dú|ler;对不起|duìbuqǐ|desculpe;多|duō|muito, muitos;多少|duōshao|quanto, quantos;儿子|érzi|filho;二|èr|dois;饭店|fàndiàn|restaurante, hotel;飞机|fēijī|avião;分钟|fēnzhōng|minuto;高兴|gāoxìng|feliz, contente;个|gè|classificador geral;工作|gōngzuò|trabalho, trabalhar;狗|gǒu|cachorro;汉语|Hànyǔ|língua chinesa;好|hǎo|bom, bem;喝|hē|beber;和|hé|e (entre nomes);很|hěn|muito;后面|hòumian|atrás;回|huí|voltar;会|huì|saber (fazer algo);火车站|huǒchēzhàn|estação de trem;几|jǐ|quantos (até 10);家|jiā|casa, família;叫|jiào|chamar(-se);今天|jīntiān|hoje;九|jiǔ|nove;开|kāi|abrir, dirigir;看|kàn|ver, olhar;看见|kànjiàn|enxergar, avistar;块|kuài|unidade de dinheiro (yuan);来|lái|vir;老师|lǎoshī|professor(a);冷|lěng|frio;里|lǐ|dentro;零|líng|zero;六|liù|seis;妈妈|māma|mãe;买|mǎi|comprar;猫|māo|gato;没有|méiyǒu|não ter;米饭|mǐfàn|arroz cozido;明天|míngtiān|amanhã;名字|míngzi|nome;哪儿|nǎr|onde;那|nà|aquele, aquilo;能|néng|poder, conseguir;你|nǐ|você;年|nián|ano;女儿|nǚ'ér|filha;朋友|péngyou|amigo(a);漂亮|piàoliang|bonito(a);苹果|píngguǒ|maçã;七|qī|sete;钱|qián|dinheiro;前面|qiánmian|na frente;请|qǐng|por favor, convidar;去|qù|ir;热|rè|quente;人|rén|pessoa;认识|rènshi|conhecer (alguém);三|sān|três;商店|shāngdiàn|loja;上午|shàngwǔ|manhã;少|shǎo|pouco;谁|shéi|quem;什么|shénme|o quê, qual;十|shí|dez;时候|shíhou|momento, quando;是|shì|ser;书|shū|livro;水|shuǐ|água;水果|shuǐguǒ|fruta;睡觉|shuìjiào|dormir;说|shuō|falar;四|sì|quatro;岁|suì|anos de idade;他|tā|ele;她|tā|ela;太|tài|demais;天气|tiānqì|tempo, clima;听|tīng|ouvir;同学|tóngxué|colega de classe;我|wǒ|eu;我们|wǒmen|nós;五|wǔ|cinco;喜欢|xǐhuan|gostar;下午|xiàwǔ|tarde;下雨|xiàyǔ|chover;先生|xiānsheng|senhor;现在|xiànzài|agora;想|xiǎng|querer, pensar;小|xiǎo|pequeno;写|xiě|escrever;谢谢|xièxie|obrigado(a);星期|xīngqī|semana;学生|xuésheng|estudante;学习|xuéxí|estudar;学校|xuéxiào|escola;一|yī|um;衣服|yīfu|roupa;医生|yīshēng|médico(a);医院|yīyuàn|hospital;椅子|yǐzi|cadeira;有|yǒu|ter, haver;月|yuè|mês, lua;在|zài|estar em;再见|zàijiàn|tchau;怎么样|zěnmeyàng|como está, que tal;这|zhè|este, isto;中国|Zhōngguó|China;中午|zhōngwǔ|meio-dia;住|zhù|morar;桌子|zhuōzi|mesa;字|zì|caractere;昨天|zuótiān|ontem;坐|zuò|sentar, pegar (transporte);做|zuò|fazer"),
+...W('zh',2,"吧|ba|partícula de sugestão;白|bái|branco;百|bǎi|cem;帮助|bāngzhù|ajudar;报纸|bàozhǐ|jornal;比|bǐ|comparado a;别|bié|não (faça);唱歌|chànggē|cantar;出|chū|sair;穿|chuān|vestir;次|cì|vez;从|cóng|desde, de;错|cuò|errado;大家|dàjiā|todos;到|dào|chegar;等|děng|esperar;弟弟|dìdi|irmão mais novo;懂|dǒng|entender;房间|fángjiān|quarto;非常|fēicháng|extremamente;服务员|fúwùyuán|garçom, atendente;高|gāo|alto;告诉|gàosu|contar, dizer;哥哥|gēge|irmão mais velho;给|gěi|dar, para;公司|gōngsī|empresa;贵|guì|caro;孩子|háizi|criança;好吃|hǎochī|gostoso;黑|hēi|preto;红|hóng|vermelho;欢迎|huānyíng|bem-vindo;机场|jīchǎng|aeroporto;鸡蛋|jīdàn|ovo;姐姐|jiějie|irmã mais velha;介绍|jièshào|apresentar;近|jìn|perto;觉得|juéde|achar, sentir;咖啡|kāfēi|café;开始|kāishǐ|começar;考试|kǎoshì|prova;可以|kěyǐ|poder (permissão);快乐|kuàilè|alegre;累|lèi|cansado;离|lí|distante de;路|lù|caminho, rua;旅游|lǚyóu|viajar;卖|mài|vender;慢|màn|devagar;忙|máng|ocupado;每|měi|cada;妹妹|mèimei|irmã mais nova;门|mén|porta;牛奶|niúnǎi|leite;旁边|pángbiān|ao lado;跑步|pǎobù|correr;便宜|piányi|barato;票|piào|ingresso, passagem;起床|qǐchuáng|levantar da cama;晴|qíng|ensolarado;去年|qùnián|ano passado;上班|shàngbān|ir trabalhar;身体|shēntǐ|corpo, saúde;生病|shēngbìng|ficar doente;生日|shēngrì|aniversário;时间|shíjiān|tempo;手机|shǒujī|celular;送|sòng|presentear, levar;所以|suǒyǐ|por isso;跳舞|tiàowǔ|dançar;玩|wán|brincar, passear;晚上|wǎnshang|noite;为什么|wèishénme|por quê;问题|wèntí|pergunta, problema;希望|xīwàng|esperar, desejar;洗|xǐ|lavar;小时|xiǎoshí|hora (duração);笑|xiào|rir, sorrir;新|xīn|novo;休息|xiūxi|descansar;颜色|yánsè|cor;眼睛|yǎnjing|olho;药|yào|remédio;要|yào|querer, precisar;也|yě|também;已经|yǐjīng|já;一起|yìqǐ|juntos;意思|yìsi|significado;因为|yīnwèi|porque;游泳|yóuyǒng|nadar;鱼|yú|peixe;远|yuǎn|longe;运动|yùndòng|esporte, exercício;再|zài|de novo;早上|zǎoshang|manhã cedo;找|zhǎo|procurar;真|zhēn|realmente;知道|zhīdào|saber;准备|zhǔnbèi|preparar;走|zǒu|andar, ir embora;最|zuì|o mais;左边|zuǒbian|esquerda"),
+...W('zh',3,"阿姨|āyí|tia, senhora;爱好|àihào|hobby;安静|ānjìng|silencioso;把|bǎ|partícula 把 (objeto);搬|bān|mudar(-se);办公室|bàngōngshì|escritório;帮忙|bāngmáng|dar uma mão;饱|bǎo|satisfeito (comida);被|bèi|partícula passiva;比赛|bǐsài|competição, jogo;必须|bìxū|precisar, ter de;冰箱|bīngxiāng|geladeira;参加|cānjiā|participar;超市|chāoshì|supermercado;城市|chéngshì|cidade;迟到|chídào|atrasar-se;词典|cídiǎn|dicionário;聪明|cōngming|inteligente;打算|dǎsuàn|planejar;担心|dānxīn|preocupar-se;蛋糕|dàngāo|bolo;当然|dāngrán|claro, é óbvio;地铁|dìtiě|metrô;动物|dòngwù|animal;锻炼|duànliàn|exercitar-se;饿|è|com fome;发现|fāxiàn|descobrir;方便|fāngbiàn|conveniente;放心|fàngxīn|ficar tranquilo;复习|fùxí|revisar;干净|gānjìng|limpo;感冒|gǎnmào|gripe, resfriado;公园|gōngyuán|parque;故事|gùshi|história, conto;关心|guānxīn|importar-se com;国家|guójiā|país;害怕|hàipà|ter medo;护照|hùzhào|passaporte;环境|huánjìng|ambiente;简单|jiǎndān|simples;健康|jiànkāng|saudável;节日|jiérì|feriado, festa;经常|jīngcháng|frequentemente;决定|juédìng|decidir;可爱|kě'ài|fofo;渴|kě|com sede;哭|kū|chorar;蓝|lán|azul;礼物|lǐwù|presente;练习|liànxí|praticar;邻居|línjū|vizinho;马上|mǎshàng|imediatamente;满意|mǎnyì|satisfeito;面包|miànbāo|pão;努力|nǔlì|esforçar-se;爬山|páshān|fazer trilha, escalar;葡萄|pútao|uva;其实|qíshí|na verdade;认真|rènzhēn|dedicado, sério;容易|róngyì|fácil;如果|rúguǒ|se (condição);生气|shēngqì|ficar bravo;世界|shìjiè|mundo;舒服|shūfu|confortável;太阳|tàiyáng|sol;提高|tígāo|melhorar, elevar;甜|tián|doce;同意|tóngyì|concordar;突然|tūrán|de repente;图书馆|túshūguǎn|biblioteca;完成|wánchéng|completar;忘记|wàngjì|esquecer;文化|wénhuà|cultura;习惯|xíguàn|hábito;相信|xiāngxìn|acreditar;熊猫|xióngmāo|panda;需要|xūyào|precisar;选择|xuǎnzé|escolher;一定|yídìng|com certeza;银行|yínháng|banco;应该|yīnggāi|dever (deveria);有名|yǒumíng|famoso;愿意|yuànyì|estar disposto;越|yuè|quanto mais;照顾|zhàogù|cuidar;照片|zhàopiàn|foto;终于|zhōngyú|finalmente;重要|zhòngyào|importante;周末|zhōumò|fim de semana;自行车|zìxíngchē|bicicleta;最近|zuìjìn|recentemente;作业|zuòyè|lição de casa")],
+gram:[
+{lv:1,s:'我___学生。',a:'是',o:['是','有','在','叫'],t:'Eu sou estudante.',x:'是 liga o sujeito a um substantivo: “ser”.'},
+{lv:1,s:'你好___?',a:'吗',o:['吗','呢','的','了'],t:'Tudo bem com você?',x:'吗 no fim transforma a frase numa pergunta de sim ou não.'},
+{lv:1,s:'我___喝咖啡。',a:'不',o:['不','没','很','都'],t:'Eu não bebo café.',x:'不 nega hábitos, presente e futuro; 没 nega o passado e o verbo 有.'},
+{lv:1,s:'他有三___书。',a:'本',o:['本','个','块','岁'],t:'Ele tem três livros.',x:'本 é o classificador de livros e cadernos.'},
+{lv:1,s:'你叫___名字?',a:'什么',o:['什么','谁','哪','几'],t:'Qual é o seu nome?',x:'什么 ocupa o lugar da informação pedida: “o quê / qual”.'},
+{lv:1,s:'这是我___书。',a:'的',o:['的','了','吗','在'],t:'Este é o meu livro.',x:'的 indica posse: 我的 = meu.'},
+{lv:1,s:'我妈妈___医院工作。',a:'在',o:['在','是','有','去'],t:'Minha mãe trabalha no hospital.',x:'在 + lugar vem antes do verbo: “no lugar X”.'},
+{lv:1,s:'今天太热___!',a:'了',o:['了','吗','的','呢'],t:'Hoje está quente demais!',x:'太…了 = “demais”.'},
+{lv:1,s:'我很好,你___?',a:'呢',o:['呢','吗','了','的'],t:'Estou bem, e você?',x:'呢 devolve a pergunta: “e você?”.'},
+{lv:2,s:'他比我___。',a:'高',o:['高','很高','最高','太高'],t:'Ele é mais alto que eu.',x:'Com 比 o adjetivo vem sozinho, sem 很.'},
+{lv:2,s:'我去___北京。',a:'过',o:['过','着','在','吗'],t:'Eu já fui a Pequim.',x:'过 depois do verbo marca experiência: “já fiz alguma vez”.'},
+{lv:2,s:'他跑___很快。',a:'得',o:['得','的','地','了'],t:'Ele corre muito rápido.',x:'Verbo + 得 + adjetivo descreve como a ação é feita.'},
+{lv:2,s:'我___吃饭呢,等一下。',a:'正在',o:['正在','已经','就','再'],t:'Estou comendo agora, espere um pouco.',x:'正在…呢 = ação em andamento.'},
+{lv:2,s:'因为下雨,___我们没去。',a:'所以',o:['所以','但是','还是','如果'],t:'Como choveu, nós não fomos.',x:'因为…所以… = porque… por isso….'},
+{lv:2,s:'我家___学校很近。',a:'离',o:['离','从','在','到'],t:'Minha casa fica perto da escola.',x:'A 离 B 近/远 fala da distância entre A e B.'},
+{lv:2,s:'我们一起去吃饭___!',a:'吧',o:['吧','吗','呢','的'],t:'Vamos comer juntos!',x:'吧 no fim faz sugestão ou convite.'},
+{lv:3,s:'请___门关上。',a:'把',o:['把','被','给','让'],t:'Por favor, feche a porta.',x:'把 traz o objeto para antes do verbo quando algo acontece com ele.'},
+{lv:3,s:'我的手机___弟弟拿走了。',a:'被',o:['被','把','给','比'],t:'Meu celular foi levado pelo meu irmão.',x:'被 marca a voz passiva: A 被 B + verbo.'},
+{lv:3,s:'天气越来___冷了。',a:'越',o:['越','更','很','最'],t:'O tempo está ficando cada vez mais frio.',x:'越来越 + adjetivo = cada vez mais.'},
+{lv:3,s:'___明天下雨,我们就不去爬山了。',a:'如果',o:['如果','因为','虽然','所以'],t:'Se chover amanhã, não vamos fazer a trilha.',x:'如果…就… = se… então….'},
+{lv:3,s:'___了汉语以外,他还会说日语。',a:'除',o:['除','因','为','比'],t:'Além de chinês, ele também fala japonês.',x:'除了…以外,还… = além de… também….'},
+{lv:3,s:'作业我已经做___了。',a:'完',o:['完','过','着','在'],t:'Já terminei a lição de casa.',x:'Verbo + 完 é complemento de resultado: “terminar de”.'},
+{lv:4,s:'他___一个字都没写。',a:'连',o:['连','既','就','才'],t:'Ele não escreveu nem uma palavra.',x:'连…都/也 dá ênfase: “nem sequer”.'},
+{lv:4,s:'这件衣服___漂亮又便宜。',a:'既',o:['既','又','也','还'],t:'Esta roupa é bonita e barata.',x:'既…又… liga duas qualidades.'},
+{lv:4,s:'___天气怎么样,他都去跑步。',a:'不管',o:['不管','虽然','因为','如果'],t:'Não importa o tempo, ele vai correr.',x:'不管…都… = não importa…, sempre….'},
+{lv:5,s:'___再忙,你也要吃饭。',a:'即使',o:['即使','因为','既然','只有'],t:'Mesmo muito ocupado, você precisa comer.',x:'即使…也… = mesmo que….'},
+{lv:5,s:'___你不知道吗?',a:'难道',o:['难道','究竟','到底','何必'],t:'Será que você não sabe?',x:'难道…吗 é uma pergunta retórica de surpresa.'},
+{lv:6,s:'学汉语不能___,要坚持下去。',a:'半途而废',o:['半途而废','精益求精','一举两得','画蛇添足'],t:'Não dá para largar o chinês no meio, é preciso persistir.',x:'半途而废 = desistir no meio do caminho.'}],
+read:[
+{lv:1,t:'我叫王明。我是学生。我家有四个人:爸爸、妈妈、姐姐和我。我爸爸是医生,我妈妈是老师。我很喜欢我的家。',tr:'Meu nome é Wang Ming. Sou estudante. Na minha família há quatro pessoas: pai, mãe, irmã mais velha e eu. Meu pai é médico e minha mãe é professora. Gosto muito da minha família.',qs:[{q:'王明是做什么的?',qt:'O que Wang Ming faz?',o:['学生','老师','医生','司机'],a:'学生'},{q:'他妈妈是做什么的?',qt:'O que a mãe dele faz?',o:['老师','医生','学生','服务员'],a:'老师'}]},
+{lv:1,t:'今天是星期六,天气很好,不冷也不热。上午我和朋友去商店买东西。我买了一些水果,她买了一件衣服。中午我们在饭店吃饭。',tr:'Hoje é sábado e o tempo está ótimo, nem frio nem quente. De manhã fui com uma amiga à loja fazer compras. Comprei frutas e ela comprou uma roupa. Ao meio-dia comemos num restaurante.',qs:[{q:'他们上午去哪儿了?',qt:'Aonde foram de manhã?',o:['商店','学校','医院','火车站'],a:'商店'},{q:'“我”买了什么?',qt:'O que “eu” comprei?',o:['水果','衣服','书','杯子'],a:'水果'}]},
+{lv:2,t:'小李每天早上六点起床,先去跑步,然后吃早饭。他觉得运动对身体很好。今天下雨了,所以他没去跑步,在家看书。',tr:'Xiao Li levanta todo dia às seis, primeiro vai correr e depois toma café da manhã. Ele acha que exercício faz bem à saúde. Hoje choveu, então ele não correu e ficou lendo em casa.',qs:[{q:'小李每天几点起床?',qt:'A que horas Xiao Li levanta?',o:['六点','七点','八点','五点'],a:'六点'},{q:'今天小李为什么没去跑步?',qt:'Por que hoje ele não correu?',o:['因为下雨了','因为他生病了','因为他很忙','因为他起床晚了'],a:'因为下雨了'}]},
+{lv:3,t:'我的邻居张阿姨今年六十岁了,但是她看起来很年轻。她每个周末都去公园跳舞,还经常帮助别人。她说:“只要心情好,身体就健康。”',tr:'Minha vizinha, a senhora Zhang, fez sessenta anos, mas parece bem jovem. Todo fim de semana ela vai dançar no parque e sempre ajuda os outros. Ela diz: “Basta estar de bom humor que o corpo fica saudável.”',qs:[{q:'张阿姨周末常常做什么?',qt:'O que ela costuma fazer no fim de semana?',o:['去公园跳舞','去超市买菜','在家看电视','去医院'],a:'去公园跳舞'},{q:'张阿姨觉得什么最重要?',qt:'O que ela acha mais importante?',o:['心情好','有钱','工作','吃药'],a:'心情好'}]},
+{lv:4,t:'很多人觉得学汉语很难,其实只要方法对,就没那么难了。首先要每天坚持,哪怕只学十五分钟;其次要多听多说,不要怕说错。最后,找一个一起学习的伙伴,互相帮助,进步会更快。',tr:'Muita gente acha chinês difícil, mas com o método certo não é tanto. Primeiro, persista todos os dias, nem que sejam quinze minutos; segundo, ouça e fale bastante, sem medo de errar. Por último, encontre um parceiro de estudos: ajudando um ao outro, o progresso é mais rápido.',qs:[{q:'作者认为学汉语最重要的是什么?',qt:'Segundo o autor, o que é essencial?',o:['方法对,每天坚持','每天学三个小时','只练习写字','一个人学习'],a:'方法对,每天坚持'},{q:'为什么要找一个学习伙伴?',qt:'Por que ter um parceiro de estudos?',o:['可以互相帮助,进步更快','可以少学一点','因为汉语很难','可以不说话'],a:'可以互相帮助,进步更快'}]}],
+miss:{
+1:['Apresente-se em voz alta: 我叫…,我是巴西人。','Conte de 一 a 十 sem olhar e depois de trás para frente','Diga as horas agora em chinês: 现在…点…分','Escreva 5 frases com 我喜欢…','Peça uma bebida em chinês: 我想喝…','Pergunte {outro} 你好吗? e espere a resposta em chinês','Cole post-its com o hanzi em 5 objetos da casa'],
+2:['Descreva sua manhã usando 了: 我七点起床了…','Compare duas pessoas da casa usando 比','Conte algo que você já fez usando 过','Assista a 5 minutos de vídeo em mandarim e anote 3 palavras novas','Converse 3 minutos com {outro} só em chinês'],
+3:['Escreva 3 frases com 把 sobre arrumar a casa','Conte seu fim de semana com 先…然后…最后…','Grave um áudio de 1 minuto e ouça procurando erros de tom','Explique uma receita em chinês usando 把'],
+4:['Leia um texto de nível HSK 4 e resuma em 3 frases','Escreva sua opinião sobre um filme usando 我认为…','Faça um simulado de audição cronometrado'],
+5:['Leia uma notícia em chinês e anote 5 palavras novas','Escreva 80 caracteres sobre o seu dia','Aprenda um 成语 e use numa frase']}},
+en:{name:'Inglês',exam:'Cambridge (CEFR)',tts:'en-US',tones:false,hanzi:false,glyph:'Aa',
+levels:[
+{n:1,label:'A1',off:500,units:[['Saudações e verbo to be','am · is · are'],['Família e posse','have/has · my/your'],['Rotina','present simple · do/does']]},
+{n:2,label:'A2 Key',off:500,units:[['Passado','past simple · was/were'],['Planos','going to · will']]},
+{n:3,label:'B1 Preliminary',off:1000,units:[['Experiências','present perfect'],['Condicionais','if + present, will']]},
+{n:4,label:'B2 First',off:2000,units:[['Voz passiva','be + particípio']]},
+{n:5,label:'C1 Advanced',off:2000,units:[['Inversões','not only… but also']]},
+{n:6,label:'C2 Proficiency',off:2000,units:[['Expressões idiomáticas','idioms e collocations']]}],
+words:[...W('en',1,"hello|həˈloʊ|olá;family|ˈfæməli|família;house|haʊs|casa;water|ˈwɔːtər|água;book|bʊk|livro;friend|frend|amigo(a);eat|iːt|comer;drink|drɪŋk|beber;happy|ˈhæpi|feliz;today|təˈdeɪ|hoje;work|wɜːrk|trabalhar;morning|ˈmɔːrnɪŋ|manhã"),...W('en',2,"weather|ˈweðər|tempo (clima);travel|ˈtrævəl|viajar;expensive|ɪkˈspensɪv|caro;borrow|ˈbɑːroʊ|pegar emprestado;tired|ˈtaɪərd|cansado;already|ɔːlˈredi|já")],
+gram:[{lv:1,s:'She ___ a teacher.',a:'is',o:['is','are','am','be'],t:'Ela é professora.',x:'he/she/it usam is.'},{lv:1,s:'They ___ in São Paulo.',a:'live',o:['live','lives','living','is live'],t:'Eles moram em São Paulo.',x:'they + verbo sem -s no presente.'},{lv:2,s:'Yesterday I ___ to the beach.',a:'went',o:['went','go','gone','going'],t:'Ontem fui à praia.',x:'O passado de go é went.'},{lv:3,s:'I have ___ been to London.',a:'never',o:['never','ever','yet','ago'],t:'Nunca estive em Londres.',x:'Present perfect + never para experiências.'}],
+read:[{lv:1,t:'My name is Ana. I live in a small house with my family. Every morning I drink coffee and go to work. I am happy today because it is Friday.',tr:'Meu nome é Ana. Moro numa casa pequena com minha família. Toda manhã tomo café e vou trabalhar. Hoje estou feliz porque é sexta-feira.',qs:[{q:'Where does Ana live?',qt:'Onde Ana mora?',o:['In a small house','In a big hotel','At school','In London'],a:'In a small house'},{q:'Why is she happy?',qt:'Por que ela está feliz?',o:['It is Friday','She is on holiday','It is her birthday','She has a new job'],a:'It is Friday'}]}],
+miss:{1:['Apresente-se em inglês em voz alta por 1 minuto','Descreva sua rotina com 5 frases no present simple','Pergunte {outro} How are you? e responda em inglês'],2:['Conte seu último fim de semana no past simple'],3:['Escreva um e-mail curto contando uma experiência (present perfect)']}}};
+
+const PEOPLE={julia:{name:'Julia',zh:'朱莉娅',art:'a'},paulinho:{name:'Paulinho',zh:'保利尼奥',art:'o'}};
+const SK={vocab:'Vocabulário',gram:'Gramática',read:'Leitura',escr:'Escrita',aud:'Audição',pron:'Tons',fala:'Fala'};
+const FALA={
+zh:{1:[['你好!','Nǐ hǎo!','Olá!'],['谢谢,再见。','Xièxie, zàijiàn.','Obrigado(a), tchau.'],['我叫{zh}。','Wǒ jiào {zhp}.','Eu me chamo {nome}.'],['我是巴西人。','Wǒ shì Bāxī rén.','Sou brasileiro(a).'],['我喜欢喝茶。','Wǒ xǐhuan hē chá.','Gosto de beber chá.'],['今天天气很好。','Jīntiān tiānqì hěn hǎo.','Hoje o tempo está ótimo.'],['这个多少钱?','Zhège duōshao qián?','Quanto custa isto?'],['我想去中国。','Wǒ xiǎng qù Zhōngguó.','Quero ir à China.']],
+2:[['我们一起去吃饭吧!','Wǒmen yìqǐ qù chīfàn ba!','Vamos comer juntos!'],['他比我高。','Tā bǐ wǒ gāo.','Ele é mais alto que eu.'],['我去过北京。','Wǒ qùguo Běijīng.','Já fui a Pequim.'],['我每天早上跑步。','Wǒ měitiān zǎoshang pǎobù.','Corro todas as manhãs.'],['你觉得怎么样?','Nǐ juéde zěnmeyàng?','O que você acha?']],
+3:[['请把门关上。','Qǐng bǎ mén guānshang.','Feche a porta, por favor.'],['天气越来越冷了。','Tiānqì yuèláiyuè lěng le.','Está ficando cada vez mais frio.'],['如果明天下雨,我们就不去了。','Rúguǒ míngtiān xiàyǔ, wǒmen jiù bú qù le.','Se chover amanhã, não vamos.'],['我打算周末去爬山。','Wǒ dǎsuàn zhōumò qù páshān.','Pretendo fazer trilha no fim de semana.']],
+4:[['虽然汉语很难,但是很有意思。','Suīrán Hànyǔ hěn nán, dànshì hěn yǒu yìsi.','Embora o chinês seja difícil, é muito interessante.'],['不管多忙,我每天都学习汉语。','Bùguǎn duō máng, wǒ měitiān dōu xuéxí Hànyǔ.','Por mais ocupado(a) que eu esteja, estudo chinês todo dia.']]},
+en:{1:[['Nice to meet you.','naɪs tə miːt juː','Prazer em conhecer.'],['My name is {nome}.','maɪ neɪm ɪz {nome}','Meu nome é {nome}.'],['I like coffee.','aɪ laɪk ˈkɔːfi','Eu gosto de café.']],2:[['I went to the beach yesterday.','aɪ went tə ðə biːtʃ ˈjestərdeɪ','Fui à praia ontem.']]}};
+const ZHP={julia:'Zhūlìyà',paulinho:"Bǎolìní'ào"};
+let dict=null,sampleFn=null;
+const FOCUS=[['Revisão geral e simulado','vocab'],['Vocabulário e flashcards','vocab'],['Gramática','gram'],['Audição','aud'],['Leitura','read'],['Escrita e caligrafia','escr'],['Pronúncia e atividade prática','pron']];
+
+/* ---------- estado ---------- */
+const blank=()=>({course:'zh',target:1,exam:'',goal:50,newPer:8,remind:'19:00',cards:{},days:{},stats:{},units:{},miss:{},custom:[],best:0,ts:0});
+const P={};
+for(const k of ['julia','paulinho']){let d=null;try{d=JSON.parse(LS.get('mc-'+k)||'null')}catch(e){}P[k]=Object.assign(blank(),d||{})}
+let cur=LS.get('mc-cur')==='paulinho'?'paulinho':'julia';
+let view=['hoje','trilha','cards','ex','plano','prog'].includes(LS.get('mc-view'))?LS.get('mc-view'):'hoje';
+let db=null;const dirty={},saving={},timers={},lastAct={};
+let fc=null,ex=null;
+const prof=()=>P[cur];
+const C=()=>COURSES[prof().course]||COURSES.zh;
+const other=()=>{const o=PEOPLE[cur==='julia'?'paulinho':'julia'];return o.art+' '+o.name};
+
+function words(p=prof()){const c=COURSES[p.course]||COURSES.zh;return c.words.concat((p.custom||[]).filter(w=>w.c===p.course).map(w=>({id:p.course+':'+w.h,h:w.h,p:w.p,m:w.m,lv:w.lv,mine:1})))}
+function byId(id){return words().find(w=>w.id===id)}
+function day(p=prof(),k=today()){return p.days[k]||(p.days[k]={xp:0,cards:0,ex:0,sec:0,newc:0,extra:0})}
+function pool(){const p=prof(),all=words();const ws=all.filter(w=>w.lv<=Math.max(1,p.target));return ws.length>=4?ws:all}
+const learned=(p,w)=>{const c=p.cards[w.id];return c&&c.i>=3};
+
+function setSync(t){$('#sync').textContent=t}
+function save(k=cur){
+  P[k].ts=Date.now();
+  LS.set('mc-'+k,JSON.stringify(P[k]));
+  if(!db)return;
+  dirty[k]=true;clearTimeout(timers[k]);timers[k]=setTimeout(()=>flush(k),1200);
+}
+async function flush(k){
+  if(!db||!dirty[k])return;
+  if(saving[k]){timers[k]=setTimeout(()=>flush(k),800);return}
+  dirty[k]=false;saving[k]=true;setSync('Salvando…');
+  try{await db.doc('perfis/'+k).set(JSON.parse(JSON.stringify(P[k])));setSync('Salvo na nuvem')}
+  catch(e){
+    if(e&&e.code==='invalid_argument'){db=null;setSync('Salvo só neste navegador')}
+    else if(e&&(e.code==='revoked'||e.code==='not_granted'||e.code==='capability_disabled')){db=null;setSync('Salvo só neste navegador')}
+    else{dirty[k]=true;setSync('Sem conexão, tentando de novo');timers[k]=setTimeout(()=>flush(k),6000)}
+  }
+  saving[k]=false;
+}
+function touch(){const n=Date.now(),l=lastAct[cur]||0;if(l)day().sec+=Math.round(Math.min(n-l,90000)/1000);lastAct[cur]=n}
+function streak(p=prof()){let k=today(),s=0;const met=k=>(p.days[k]?.xp||0)>=p.goal;if(!met(k))k=addD(k,-1);while(met(k)){s++;k=addD(k,-1)}return s}
+function addXP(n,kind){const d=day();d.xp+=n;if(kind)d[kind]=(d[kind]||0)+1;touch();const s=streak();if(s>prof().best)prof().best=s;save()}
+function stat(sk,ok){const p=prof(),k=p.course+'-'+sk;const s=p.stats[k]||(p.stats[k]={ok:0,n:0});s.n++;if(ok)s.ok++}
+let tt;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),1800)}
+
+/* ---------- áudio ---------- */
+const SPK='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+function voice(){try{const pre=C().tts.slice(0,2);return speechSynthesis.getVoices().find(v=>v.lang.replace('_','-').toLowerCase().startsWith(pre))||null}catch(e){return null}}
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang=C().tts;const v=voice();if(v)u.voice=v;u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast('Áudio indisponível neste navegador')}}
+try{speechSynthesis.onvoiceschanged=()=>{if(view==='ex'&&!ex)render()}}catch(e){}
+
+/* ---------- pedaços ---------- */
+const tz=(h,s)=>C().hanzi?`<div class="tzrow zh">${[...h].map(c=>`<div class="tzg" style="--s:${s}px"><span>${esc(c)}</span></div>`).join('')}</div>`:`<div class="q" style="font-size:${Math.round(s*.45)}px;font-weight:700">${esc(h)}</div>`;
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const TONES={1:'M4 6 L36 6',2:'M4 18 L36 4',3:'M4 12 L16 22 L36 4',4:'M4 4 L36 22'};
+const toneSvg=n=>`<svg viewBox="0 0 40 26"><path d="${TONES[n]}"/></svg>`;
+const TM={'ā':1,'á':2,'ǎ':3,'à':4,'ē':1,'é':2,'ě':3,'è':4,'ī':1,'í':2,'ǐ':3,'ì':4,'ō':1,'ó':2,'ǒ':3,'ò':4,'ū':1,'ú':2,'ǔ':3,'ù':4,'ǖ':1,'ǘ':2,'ǚ':3,'ǜ':4};
+const tonesOf=p=>[...p].map(c=>TM[c]).filter(Boolean);
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/v/g,'u').replace(/[^a-z]/g,'');
+
+function levelInfo(p,L){
+  const ws=words(p).filter(w=>w.lv===L.n),lw=ws.filter(w=>learned(p,w)).length;
+  const ud=L.units.filter((u,i)=>p.units[p.course+'-'+L.n+'-'+i]).length;
+  const pc=ws.length?Math.round((lw/ws.length+ud/L.units.length)/2*100):pct(ud,L.units.length);
+  return {ws,lw,ud,pc};
+}
+function dueCount(p=prof(),k=today()){return Object.entries(p.cards).filter(([id,c])=>id.startsWith(p.course+':')&&c.d<=k).length}
+function newLeft(){const p=prof(),D=day();const avail=words().filter(w=>w.lv<=p.target&&!p.cards[w.id]).length;return Math.min(avail,Math.max(0,p.newPer+(D.extra||0)-(D.newc||0)))}
+function hash(s){let h=0;for(const c of s)h=(h*31+c.codePointAt(0))>>>0;return h}
+function todaysMissions(){const p=prof(),c=C();const lv=Math.max(...Object.keys(c.miss).map(Number).filter(n=>n<=p.target),1);const list=(c.miss[lv]||c.miss[1]).map(m=>m.replace('{outro}',other()));const h=hash(today()+cur);const out=[];for(let i=0;i<list.length&&out.length<3;i++){const m=list[(h+i*3)%list.length];if(!out.includes(m))out.push(m)}for(const m of list){if(out.length>=3)break;if(!out.includes(m))out.push(m)}return out}
+
+/* ---------- telas ---------- */
+function vHoje(){
+  const p=prof(),D=day(),c=C(),now=new Date();
+  const hr=now.getHours(),greet=c.hanzi?(hr<12?'早上好':hr<18?'下午好':'晚上好'):(hr<12?'Bom dia':hr<18?'Boa tarde':'Boa noite');
+  const ws=pool(),w=ws[hash(today()+p.course)%ws.length];
+  const g=Math.min(1,D.xp/p.goal),C2=2*Math.PI*52;
+  const due=dueCount(),nl=newLeft(),f=FOCUS[now.getDay()];
+  const [rh,rm]=(p.remind||'19:00').split(':').map(Number);
+  const late=hr*60+now.getMinutes()>=rh*60+rm&&D.xp<p.goal;
+  const ms=todaysMissions(),done=p.miss[today()]||[];
+  const wk=[...Array(7)].map((_,i)=>addD(today(),i-6));const mx=Math.max(p.goal,...wk.map(k=>p.days[k]?.xp||0));
+  const lvl=c.levels.find(l=>l.n===p.target);
+  return `<div class="head"><h1>${c.hanzi?`<span class="zh">${greet}</span>, `:greet+', '}${esc(PEOPLE[cur].name)}</h1><p>Hoje é dia de <b>${f[0].toLowerCase()}</b> · meta: ${esc(lvl?lvl.label:'')} · ${esc(c.name)}</p></div>
+  ${late?`<div class="banner"><span><b>São ${esc(p.remind)}: hora de estudar.</b> Faltam ${p.goal-D.xp} XP para a meta de hoje.</span><button class="btn" data-act="go" data-k="cards">Começar agora</button></div>`:''}
+  <section class="hero">
+    <div class="card wod"><span class="pill">Palavra do dia · ${esc(c.levels[w.lv-1]?.label||'')}</span>${tz(w.h,Math.min(118,Math.floor(300/[...w.h].length)))}
+      <div class="py ${c.hanzi?'':'mute'}">${c.hanzi?esc(w.p):'/'+esc(w.p)+'/'}</div><div class="m">${esc(w.m)}</div>
+      <div class="row" style="justify-content:center"><button class="iconbtn" data-act="say" data-k="${esc(w.h)}" aria-label="Ouvir">${SPK}</button>${c.hanzi?`<button class="btn ghost" data-act="cal" data-k="${esc(w.id)}">Treinar o traço</button>`:''}</div></div>
+    <div class="card ringbox">
+      <div class="ringrow"><svg class="ring" viewBox="0 0 120 120" role="img" aria-label="${D.xp} de ${p.goal} XP"><circle class="bgc" cx="60" cy="60" r="52"/><circle class="fg" cx="60" cy="60" r="52" stroke-dasharray="${C2}" stroke-dashoffset="${C2*(1-g)}" transform="rotate(-90 60 60)"/><text x="60" y="58" text-anchor="middle" font-size="26" font-weight="700" fill="currentColor">${D.xp}</text><text x="60" y="80" text-anchor="middle" font-size="13" fill="currentColor" opacity=".6">de ${p.goal} XP</text></svg>
+        <div><div class="big">${streak()}</div><div>${streak()===1?'dia':'dias'} seguidos na meta</div><small>Recorde: ${p.best} · ${Math.round(D.sec/60)} min hoje</small></div></div>
+      <div class="kv"><span>Cartões para revisar</span><b>${due}</b><span>Palavras novas liberadas hoje</span><b>${nl}</b><span>Exercícios feitos hoje</span><b>${D.ex||0}</b></div>
+      <div class="row"><button class="btn" data-act="go" data-k="cards" ${due+nl?'':'disabled'}>${due+nl?'Revisar flashcards':'Flashcards em dia'}</button><button class="btn ghost" data-act="start" data-k="${f[1]}">Treino de ${esc(SK[f[1]].toLowerCase())}</button></div>
+    </div>
+  </section>
+  <section class="grid g2">
+    <div class="card"><div class="row sp"><h2>Atividades práticas de hoje</h2><span class="pill">+10 XP cada</span></div>
+      ${ms.map((m,i)=>`<label class="check ${done.includes(m)?'done':''}"><input type="checkbox" data-act="miss" data-k="${esc(m)}" ${done.includes(m)?'checked':''}><span>${esc(m)}</span></label>`).join('')}</div>
+    <div class="card"><h2>Últimos 7 dias</h2><small>XP por dia · meta de ${p.goal} XP</small>
+      <div class="week">${wk.map(k=>{const x=p.days[k]?.xp||0;return `<div class="${k===today()?'t':''}"><b style="color:var(--ink);font-size:12px">${x||''}</b><i style="height:${Math.max(3,x/mx*100)}%"></i>${WD[new Date(k+'T12:00').getDay()]}</div>`}).join('')}</div></div>
+  </section>`;
+}
+
+function vTrilha(){
+  const p=prof(),c=C();
+  return `<div class="head"><h1>Trilha ${esc(c.exam)}</h1><p>Marque cada unidade quando terminar. O nível sobe conforme você aprende as palavras e conclui as unidades.</p></div>
+  <div class="row" style="margin-bottom:20px"><label class="f" style="min-width:220px">Idioma e exame<select data-act="course">${Object.entries(COURSES).map(([k,v])=>`<option value="${k}" ${k===p.course?'selected':''}>${esc(v.name)} · ${esc(v.exam)}</option>`).join('')}</select></label></div>
+  ${c.levels.map(L=>{const I=levelInfo(p,L);return `<div class="lvl ${L.n===p.target?'cur':''}"><div class="lvn">${L.n}</div><div class="card">
+    <div class="row sp"><div><h2>${esc(L.label)}${L.n===p.target?' <span class="pill">sua meta</span>':''}</h2><small>${c.hanzi?'+'+L.off+' palavras no exame':'vocabulário aprox. +'+L.off}${I.ws.length?` · ${I.lw} de ${I.ws.length} do banco aprendidas`:' · adicione palavras nos Flashcards'} · ${I.ud}/${L.units.length} unidades</small></div><b style="font-size:24px;color:var(--a)">${I.pc}%</b></div>
+    <div class="bar" style="margin:12px 0 6px"><i style="width:${I.pc}%"></i></div>
+    ${L.units.map((u,i)=>{const k=p.course+'-'+L.n+'-'+i,on=!!p.units[k];return `<div class="unit"><button data-act="unit" data-k="${k}" aria-pressed="${on}" aria-label="Concluir ${esc(u[0])}">${on?'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 8.5l3.2 3L13 4.5"/></svg>':''}</button><div><b>${esc(u[0])}</b><small class="${c.hanzi?'zh':''}">${esc(u[1])}</small></div></div>`}).join('')}
+    ${I.ws.length?`<details><summary>Ver as ${I.ws.length} palavras deste nível</summary><div class="tscroll"><table><thead><tr><th>${c.hanzi?'Hanzi':'Palavra'}</th><th>${c.hanzi?'Pinyin':'Pronúncia'}</th><th>Significado</th><th>Situação</th></tr></thead><tbody>${I.ws.map(w=>{const cd=p.cards[w.id];const st=!cd?'<span class="st n">nova</span>':cd.i>=21?'<span class="st d">dominada</span>':cd.i>=3?'<span class="st l">aprendida</span>':'<span class="st n">estudando</span>';return `<tr><td class="h ${c.hanzi?'zh':''}">${esc(w.h)}</td><td>${esc(w.p)}</td><td>${esc(w.m)}</td><td>${st}</td></tr>`}).join('')}</tbody></table></div></details>`:''}
+  </div></div>`}).join('')}`;
+}
+
+function sched(c,q){
+  c=Object.assign({n:0,i:0,e:2.5,l:0},c);
+  if(q===0){c.n=0;c.i=0;c.e=Math.max(1.3,c.e-.2);c.l++}
+  else{if(c.n===0)c.i=[0,1,1,3][q];else if(c.n===1)c.i=[0,2,3,5][q];else c.i=Math.max(c.i+1,Math.round(c.i*[0,1.2,c.e,c.e*1.3][q]));c.e=Math.max(1.3,c.e+[0,-.15,0,.15][q]);c.n++}
+  c.d=addD(today(),c.i);return c;
+}
+function buildQueue(){
+  const p=prof(),t=today();
+  const due=Object.entries(p.cards).filter(([id,c])=>id.startsWith(p.course+':')&&c.d<=t&&byId(id)).sort((a,b)=>a[1].d<b[1].d?-1:1).map(x=>x[0]);
+  const fresh=words().filter(w=>w.lv<=p.target&&!p.cards[w.id]).slice(0,newLeft()).map(w=>w.id);
+  fc={q:shuffle(due).concat(fresh),i:0,shown:false,dir:fc?.dir||'h',date:t,who:cur,course:p.course,done:0};
+}
+function vCards(){
+  const p=prof(),c=C();
+  if(!fc||fc.date!==today()||fc.who!==cur||fc.course!==p.course)buildQueue();
+  const id=fc.q[fc.i],w=id&&byId(id);
+  const add=`<details class="card" style="margin-top:22px"><summary>Adicionar palavra própria</summary>
+    <form class="form" data-form="add"><label class="f">${c.hanzi?'Hanzi':'Palavra'}<input type="text" name="h" required maxlength="12" ${c.hanzi?'class="zh"':''}></label><label class="f">${c.hanzi?'Pinyin (com tons)':'Pronúncia'}<input type="text" name="p" required maxlength="40"></label><label class="f">Significado<input type="text" name="m" required maxlength="60"></label><label class="f">Nível<select name="lv">${c.levels.map(L=>`<option value="${L.n}" ${L.n===p.target?'selected':''}>${esc(L.label)}</option>`).join('')}</select></label><button class="btn">Adicionar</button></form>
+    ${p.custom.filter(x=>x.c===p.course).length?`<p class="mute">Suas palavras: ${p.custom.filter(x=>x.c===p.course).map(x=>`<span class="${c.hanzi?'zh':''}">${esc(x.h)}</span>`).join(' · ')}</p>`:''}</details>`;
+  const top=`<div class="head row sp"><div><h1>Flashcards</h1><p>Repetição espaçada: quanto melhor você lembra, mais tempo até a próxima revisão.</p></div>
+    <div class="seg" role="group" aria-label="Direção"><button data-act="dir" data-k="h" aria-pressed="${fc.dir==='h'}">${c.hanzi?'Hanzi':'Palavra'} → significado</button><button data-act="dir" data-k="m" aria-pressed="${fc.dir==='m'}">Significado → ${c.hanzi?'hanzi':'palavra'}</button></div></div>`;
+  if(!w){
+    const more=words().filter(x=>x.lv<=p.target&&!p.cards[x.id]).length;
+    return top+`<div class="card empty">${tz(c.hanzi?'好':'OK',90)}<h2>Tudo em dia por hoje</h2><p class="mute">${fc.done?`Você revisou ${fc.done} cartões nesta sessão. `:''}Próximas revisões amanhã: ${dueCount(p,addD(today(),1))-dueCount()} cartões.</p>
+    <div class="row" style="justify-content:center">${more?`<button class="btn" data-act="more">Liberar mais 5 palavras novas</button>`:`<span class="mute">Todas as palavras até ${esc(c.levels[p.target-1].label)} já estão no seu baralho. Suba a meta no Plano.</span>`}</div></div>`+add;
+  }
+  const cd=p.cards[w.id],isNew=!cd,left=fc.q.length-fc.i;
+  const iv=q=>{const s=sched(cd,q);return s.i===0?'agora':s.i===1?'1 dia':s.i+' dias'};
+  const front=fc.dir==='h'?tz(w.h,Math.min(120,Math.floor(320/[...w.h].length))):`<div class="q">${esc(w.m)}</div>`;
+  const back=fc.dir==='h'?`<div class="py">${c.hanzi?esc(w.p):'/'+esc(w.p)+'/'}</div><div class="m">${esc(w.m)}</div>`:`${tz(w.h,Math.min(100,Math.floor(300/[...w.h].length)))}<div class="py">${c.hanzi?esc(w.p):'/'+esc(w.p)+'/'}</div>`;
+  return top+`<div class="fc"><div class="row sp" style="margin-bottom:10px"><span class="pill">${isNew?'Nova':'Revisão'} · ${esc(c.levels[w.lv-1]?.label||'')}</span><small>${left} ${left===1?'cartão restante':'cartões restantes'}</small></div>
+    <div class="face">${front}${fc.shown?back:''}<button class="iconbtn" data-act="say" data-k="${esc(w.h)}" aria-label="Ouvir">${SPK}</button></div>
+    ${fc.shown?`<div class="rates">${['De novo','Difícil','Bom','Fácil'].map((l,q)=>`<button class="r${q}" data-act="rate" data-k="${q}">${l}<small>${iv(q)}</small></button>`).join('')}</div><small>Atalhos: 1 a 4</small>`
+    :`<button class="btn" style="margin-top:14px;width:100%;min-height:54px" data-act="show">Mostrar resposta</button><small>Atalho: espaço</small>`}</div>`+add;
+}
+
+/* exercícios */
+function opts(ok,pool,n=4){return shuffle([ok,...shuffle([...new Set(pool.filter(x=>x!==ok))]).slice(0,n-1)])}
+function genQ(type){
+  const p=prof(),c=C(),ws=pool(),lv=Math.max(1,p.target);
+  if(type==='vocab'){const w=pick(ws);return {sk:'vocab',w,html:`<p class="mute">O que significa?</p>${tz(w.h,Math.min(96,Math.floor(300/[...w.h].length)))}`,o:opts(w.m,ws.map(x=>x.m)),a:w.m,x:`${esc(w.h)} · ${esc(w.p)}`}}
+  if(type==='aud'){const w=pick(ws);const nv=!voice();return {sk:'aud',w,auto:w.h,html:`<p class="mute">Ouça e escolha o que foi dito.</p><div class="row" style="justify-content:center"><button class="btn" data-act="say" data-k="${esc(w.h)}">${SPK} Ouvir de novo</button></div>${nv?`<p class="fb">Este navegador não tem voz em ${esc(c.name.toLowerCase())}; leia a pronúncia: <b>${esc(w.p)}</b></p>`:''}`,o:opts(w.h,ws.map(x=>x.h)),a:w.h,zh:c.hanzi,x:`${esc(w.h)} · ${esc(w.p)} · ${esc(w.m)}`}}
+  if(type==='pron'){const el=ws.filter(w=>{const t=tonesOf(w.p);return t.length===[...w.h].length&&t.length<=3});const w=pick(el.length?el:ws);const t=tonesOf(w.p);const ok=t.join('-');const set=new Set([ok]);
+    if(t.length===1)[1,2,3,4].forEach(n=>set.add(''+n));else{let g=0;while(set.size<4&&g++<50)set.add(t.map(()=>1+Math.random()*4|0).join('-'))}
+    return {sk:'pron',w,auto:w.h,html:`<p class="mute">Ouça e escolha a sequência de tons.</p>${tz(w.h,Math.min(90,Math.floor(280/[...w.h].length)))}<p style="text-align:center;font-size:20px">${esc(norm(w.p))}</p><div class="row" style="justify-content:center"><button class="btn ghost" data-act="say" data-k="${esc(w.h)}">${SPK} Ouvir</button></div>`,o:shuffle([...set]),a:ok,tone:true,x:`${esc(w.h)} = <b>${esc(w.p)}</b> · ${esc(w.m)}`}}
+  if(type==='escr'){const w=pick(ws);return {sk:'escr',w,inp:true,html:c.hanzi?`<p class="mute">Escreva o pinyin (tons opcionais: ni3 hao3 também vale).</p>${tz(w.h,Math.min(96,Math.floor(300/[...w.h].length)))}<p style="text-align:center">${esc(w.m)}</p>`:`<p class="mute">Escreva em ${esc(c.name.toLowerCase())}:</p><div class="sent">${esc(w.m)}</div>`,a:c.hanzi?w.p:w.h,x:`${esc(w.h)} · ${esc(w.p)} · ${esc(w.m)}`}}
+  if(type==='gram'){const g=c.gram.filter(g=>g.lv<=lv);const q=pick(g.length?g:c.gram);return {sk:'gram',html:`<p class="mute">Complete a frase.</p><div class="sent ${c.hanzi?'zh':''}">${esc(q.s).replace('___','<u>&nbsp;?&nbsp;</u>')}</div>`,o:shuffle(q.o),a:q.a,zh:c.hanzi,x:`${esc(q.s.replace('___',q.a))} · ${esc(q.t)}<br>${esc(q.x)}`}}
+}
+function startEx(type){
+  const p=prof(),c=C();
+  if(type==='read'){const rs=c.read.filter(r=>r.lv<=Math.max(1,p.target));const ps=shuffle(rs.length?rs:c.read).slice(0,2);ex={type,i:0,ok:0,xp:0,qs:ps.flatMap(r=>r.qs.map(q=>({sk:'read',html:`<div class="passage ${c.hanzi?'zh':''}">${esc(r.t)}</div><p style="margin-top:14px"><b class="${c.hanzi?'zh':''}" style="font-size:19px">${esc(q.q)}</b><br><small>${esc(q.qt)}</small></p>`,o:shuffle(q.o),a:q.a,zh:c.hanzi,x:`<b>Tradução:</b> ${esc(r.tr)}`})))}}
+  else if(type==='cal'){ex={type,i:0,ok:0,xp:0,qs:shuffle(pool()).slice(0,6)}}
+  else if(type==='miss'){ex={type,i:0,ok:0,xp:0,qs:[]}}
+  else if(type==='fala'){const F=FALA[p.course]||{};const lv=Object.keys(F).map(Number).filter(n=>n<=Math.max(1,p.target));const ph=shuffle(lv.flatMap(n=>F[n])).slice(0,3).map(x=>{const r=t=>t.replace('{zh}',PEOPLE[cur].zh).replace('{zhp}',ZHP[cur]).replace(/\{nome\}/g,PEOPLE[cur].name);return {kind:'f',h:r(x[0]),p:r(x[1]),m:r(x[2])}});const ws=shuffle(pool()).slice(0,6-ph.length).map(w=>({kind:'w',h:w.h,p:w.p,m:w.m}));const qs=[];while(ws.length||ph.length){if(ws.length)qs.push(ws.shift());if(ph.length)qs.push(ph.shift())}ex={type,i:0,ok:0,xp:0,qs,heard:'',st:'idle'}}
+  else{const qs=[];const seen=new Set();for(let g=0;qs.length<8&&g<40;g++){const q=genQ(type);const key=q.a+(q.w?.id||'');if(!seen.has(key)){seen.add(key);qs.push(q)}}ex={type,i:0,ok:0,xp:0,qs}}
+  ex.ans=null;view='ex';render();autoSay();
+}
+function autoSay(){const q=ex&&ex.qs[ex.i];if(q&&q.auto&&!ex.ans)setTimeout(()=>say(q.auto),250)}
+function vEx(){
+  const c=C(),p=prof();
+  if(!ex){
+    const tiles=[['vocab','词','Vocabulário','Significado das palavras do seu nível'],['gram','语','Gramática','Complete frases com a estrutura certa'],['read','读','Leitura','Textos curtos com perguntas'],['escr','写','Escrita',c.hanzi?'Digite o pinyin de cada palavra':'Escreva a palavra certa'],['aud','听','Audição','Ouça e reconheça a palavra']];
+    tiles.push(['fala','说','Fala com análise','Fale no microfone e veja o que soou diferente']);
+    if(c.tones)tiles.push(['pron','声','Ouvido para os tons','Reconheça os 4 tons ouvindo']);
+    if(c.hanzi)tiles.push(['cal','笔','Caligrafia','Trace os caracteres no 田字格']);
+    tiles.push(['miss','做','Atividades práticas','Missões para usar o idioma de verdade']);
+    const f=FOCUS[new Date().getDay()][1];
+    return `<div class="head"><h1>Exercícios</h1><p>Sessões de 8 perguntas com as palavras até ${esc(c.levels[p.target-1].label)}. Acerto vale 5 XP.</p></div>
+    <div class="grid g3">${tiles.map(t=>{const s=p.stats[p.course+'-'+t[0]];return `<button class="tile" data-act="start" data-k="${t[0]}"><span class="glyph ${c.hanzi?'zh':''}">${c.hanzi?t[1]:t[2][0]}</span><b>${t[2]}${t[0]===f?' <span class="pill">foco de hoje</span>':''}</b><small>${t[3]}</small>${s?`<small>${pct(s.ok,s.n)}% de acerto em ${s.n}</small>`:''}</button>`}).join('')}</div>`;
+  }
+  const back=`<div class="row sp" style="margin-bottom:14px"><button class="btn line" data-act="exit">← Exercícios</button>`;
+  if(ex.type==='miss'){
+    const lvs=Object.keys(c.miss).map(Number).filter(n=>n<=p.target);const done=p.miss[today()]||[];
+    return back+'<span></span></div>'+`<div class="qcard"><h1>Atividades práticas</h1><p class="mute">Faça fora do app e marque aqui. Cada uma vale 10 XP.</p>${(lvs.length?lvs:[1]).map(n=>`<div class="card" style="margin-top:14px"><h3>${esc(c.levels[n-1].label)}</h3>${c.miss[n].map(m0=>{const m=m0.replace('{outro}',other());return `<label class="check ${done.includes(m)?'done':''}"><input type="checkbox" data-act="miss" data-k="${esc(m)}" ${done.includes(m)?'checked':''}><span>${esc(m)}</span></label>`}).join('')}</div>`).join('')}</div>`;
+  }
+  if(ex.i>=ex.qs.length){
+    return back+'<span></span></div>'+`<div class="card empty qcard">${tz(ex.type==='cal'?'笔':ex.ok>=ex.qs.length*.75?'棒':'加油',80)}<h2>${ex.type==='cal'?'Caligrafia concluída':`Você acertou ${ex.ok} de ${ex.qs.length}`}</h2><p class="mute">+${ex.xp} XP · ${ex.ok>=ex.qs.length*.75||ex.type==='cal'?'Muito bem, 很棒!':'Continue, 加油!'}</p><div class="row" style="justify-content:center"><button class="btn" data-act="start" data-k="${ex.type}">Fazer outra</button><button class="btn ghost" data-act="exit">Outros exercícios</button></div></div>`;
+  }
+  const head=back+`<span class="pill">${ex.type==='cal'?'Caligrafia':SK[ex.type]} · ${ex.i+1}/${ex.qs.length}</span></div><div class="bar qcard" style="margin-bottom:16px"><i style="width:${pct(ex.i,ex.qs.length)}%"></i></div>`;
+  if(ex.type==='cal'){
+    const w=ex.qs[ex.i],chars=[...w.h],ci=ex.ci||0;
+    return head+`<div class="card qcard" style="text-align:center"><p class="zh" style="font-size:22px;margin:0">${chars.map((ch,i)=>`<button class="btn ${i===ci?'':'line'}" style="padding:6px 12px;margin:2px" data-act="ci" data-k="${i}">${esc(ch)}</button>`).join('')}</p><p class="mute" style="margin:6px 0">${esc(w.p)} · ${esc(w.m)}</p>
+      <div class="canvasbox ${ex.hide?'hide':''}" id="cb"><div class="tzg zh"><span>${esc(chars[ci])}</span></div><canvas id="cv" aria-label="Área para traçar o caractere"></canvas></div>
+      <div class="row" style="justify-content:center"><button class="iconbtn" data-act="say" data-k="${esc(w.h)}" aria-label="Ouvir">${SPK}</button><button class="btn line" data-act="clear">Limpar</button><button class="btn line" data-act="ghost">${ex.hide?'Mostrar modelo':'Esconder modelo'}</button><button class="btn" data-act="calnext">${ex.i+1<ex.qs.length?'Próximo':'Concluir'} (+3 XP)</button></div>
+      <small>Trace por cima do modelo; depois esconda e tente de memória.</small></div>`;
+  }
+  if(ex.type==='fala'){
+    const it=ex.qs[ex.i],r=ex.res,zh=c.hanzi,st=ex.st||'idle';
+    const lbl={idle:'Toque no microfone e fale',starting:'Abrindo o microfone…',listening:'Ouvindo… toque de novo para parar',finishing:'Finalizando…'}[st];
+    let res='';
+    if(r&&r.empty)res=`<div class="fb no">Não captamos nada. Fale um pouco mais alto e perto do microfone.</div>`;
+    else if(r)res=`<div style="margin-top:16px"><div class="score">${r.pc}%</div><small>de correspondência com o alvo</small>
+      <div class="marks ${zh?'zh':''}">${r.t.map((u,i)=>`<span class="${r.ok[i]?'ok':'no'}">${esc(u)}</span>`).join('')}</div>
+      <p>${r.pc>=90?'Muito bem! Deu para entender tudo. 很好!':r.pc>=60?'Quase lá. As partes tracejadas não foram reconhecidas: ouça o modelo e repita devagar.':'Vamos de novo: ouça o modelo, repita sílaba por sílaba e depois a frase inteira.'}</p>
+      <div class="row" style="justify-content:center">${sampleFn?`<button class="btn ghost" data-act="ai">Análise do Claude</button>`:''}<button class="btn line" data-act="fretry">Tentar de novo</button><button class="btn" data-act="fnext">${ex.i+1<ex.qs.length?'Próxima':'Ver resultado'}</button></div>
+      <div class="ai" id="ai"></div></div>`;
+    return head+`<div class="card qcard" style="text-align:center"><p class="mute" style="margin-top:0">${it.kind==='w'?'Fale esta palavra':'Fale esta frase'}</p>
+      ${it.kind==='w'?tz(it.h,Math.min(96,Math.floor(300/[...it.h].length))):`<div class="sent ${zh?'zh':''}" style="padding:6px 0">${esc(it.h)}</div>`}
+      <p style="font-size:20px;color:var(--a);font-weight:600;margin:6px 0 0">${esc(it.p)}</p><p class="mute" style="margin:2px 0 10px">${esc(it.m)}</p>
+      <button class="btn ghost" data-act="say" data-k="${esc(it.h)}">${SPK} Ouvir modelo</button><br>
+      ${dict?`<button class="mic ${st!=='idle'?'on':''}" id="mic" data-act="mic" aria-label="Falar">${MIC}</button><p id="micst" style="margin:0">${lbl}</p>`
+        :`<div class="fb no" style="margin-top:16px">Este navegador não oferece reconhecimento de voz. Use o Chrome ou o Edge (no computador ou no Android); enquanto isso, use o “Ouvir modelo” e repita em voz alta.</div>`}
+      ${ex.err?`<div class="fb no">${esc(ex.err)}</div>`:''}
+      <div class="heard"><small>O que o reconhecimento entendeu</small><div id="heard" class="${zh?'zh':''}">${esc(ex.heard)}<span class="mute" id="partial"></span></div></div>
+      ${res}
+      <p class="mute" style="font-size:13px;margin-bottom:0">A comparação usa o texto reconhecido; às vezes um tom levemente errado passa como certo.</p></div>`;
+  }
+  const q=ex.qs[ex.i],a=ex.ans;
+  const optLbl=o=>q.tone?`<span class="tone">${o.split('-').map(n=>toneSvg(n)).join('')} ${o.split('-').map(n=>n+'º').join(' + ')} tom</span>`:`<span class="${q.zh?'zh':''}">${esc(o)}</span>`;
+  let body;
+  if(q.inp)body=`<form data-form="escr" class="row" style="margin-top:16px"><input type="text" name="v" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1;min-width:200px" ${a?'disabled':''} value="${a?esc(a.v):''}" aria-label="Resposta"><button class="btn" ${a?'disabled':''}>Conferir</button></form>`;
+  else body=`<div class="opts">${q.o.map(o=>`<button class="opt ${a?(o===q.a?'ok':o===a.v?'no':''):''}" data-act="ans" data-k="${esc(o)}" ${a?'disabled':''}>${optLbl(o)}</button>`).join('')}</div>`;
+  const fb=a?`<div class="fb ${a.ok?'ok':'no'}"><b>${a.ok?'Certo! 对!':'Quase. A resposta é: '+(q.tone?q.a.split('-').map(n=>n+'º').join(' + ')+' tom':esc(q.a))}</b><br><span class="${C().hanzi?'zh':''}">${q.x}</span></div><div class="row" style="margin-top:14px;justify-content:flex-end"><button class="btn" data-act="next" id="nx">${ex.i+1<ex.qs.length?'Próxima':'Ver resultado'}</button></div>`:'';
+  return head+`<div class="card qcard">${q.html}${body}${fb}</div>`;
+}
+const MIC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+const NUM={'0':'零','1':'一','2':'二','3':'三','4':'四','5':'五','6':'六','7':'七','8':'八','9':'九'};
+function units(s){if(C().hanzi)return [...String(s)].map(ch=>NUM[ch]||ch).filter(ch=>/\p{Script=Han}/u.test(ch));return String(s).toLowerCase().match(/[a-z']+/g)||[]}
+function align(t,h){const n=t.length,m=h.length,L=[...Array(n+1)].map(()=>Array(m+1).fill(0));for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=t[i]===h[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);const ok=Array(n).fill(false);let i=0,j=0;while(i<n&&j<m){if(t[i]===h[j]){ok[i]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}return ok}
+function falaState(st){if(!ex||ex.type!=='fala')return;ex.st=st;const b=$('#mic'),l=$('#micst');if(b)b.classList.toggle('on',st!=='idle');if(l)l.textContent={idle:'Toque no microfone e fale',starting:'Abrindo o microfone…',listening:'Ouvindo… toque de novo para parar',finishing:'Finalizando…'}[st]}
+function falaEval(){
+  const it=ex.qs[ex.i];if(!ex.heard.trim()){ex.res={empty:true};render();return}
+  const t=units(it.h),h=units(ex.heard),ok=align(t,h),mt=ok.filter(Boolean).length;
+  const pc=Math.round(2*mt/((t.length+h.length)||1)*100);
+  const first=!ex.res||ex.res.empty;ex.res={t,ok,pc};
+  if(first){stat('fala',pc>=80);const x=pc>=90?5:pc>=60?3:1;ex.xp+=x;if(pc>=80)ex.ok++;addXP(x,'ex')}else save();
+  render();
+}
+async function falaAI(){
+  const it=ex.qs[ex.i],c=C(),box=$('#ai');if(!box||!sampleFn)return;
+  box.innerHTML='<div class="fb">O Claude está analisando…</div>';
+  const prompt=`Você é professor(a) de pronúncia de ${c.name.toLowerCase()} para falantes de português do Brasil.
+Alvo: "${it.h}" (${it.p}), significado: ${it.m}.
+O reconhecimento automático de fala transcreveu o que o aluno disse como: "${ex.heard.trim()}".
+Você NÃO ouviu o áudio, só tem essa transcrição. Compare alvo e transcrição e deduza o que provavelmente soou diferente (${c.tones?'tons, consoantes como zh/z, sh/s, x/q/j, finais -n/-ng, vogal ü, sílabas engolidas':'vogais, consoantes finais, sílaba tônica, sons que não existem em português'}).
+Responda SOMENTE com JSON: {"nota": número de 0 a 10, "ouvido": "${c.tones?'pinyin com tons do que foi transcrito':'a transcrição'}", "resumo": "1 a 2 frases em português, gentis e diretas", "dicas": ["até 3 dicas práticas e curtas em português, citando a sílaba ou o som"]}.
+Se a transcrição for igual ao alvo, dê nota alta, diga que foi entendido e dê 1 dica para refinar.`;
+  try{
+    const v=await sampleFn.json(prompt,{modelTier:'quick'});
+    if(!ex||ex.qs[ex.i]!==it||!$('#ai'))return;
+    const b=$('#ai');b.innerHTML='';const d=document.createElement('div');d.className='fb ok';
+    const h=document.createElement('b');h.textContent='Análise do Claude'+(v&&v.nota!=null?' · nota '+v.nota+'/10':'');d.append(h);
+    if(v&&v.ouvido){const o=document.createElement('p');o.style.margin='6px 0';o.textContent='Soou como: '+v.ouvido;d.append(o)}
+    if(v&&v.resumo){const r=document.createElement('p');r.style.margin='6px 0';r.textContent=v.resumo;d.append(r)}
+    if(v&&Array.isArray(v.dicas)&&v.dicas.length){const ul=document.createElement('ul');v.dicas.slice(0,3).forEach(t=>{const li=document.createElement('li');li.textContent=String(t);ul.append(li)});d.append(ul)}
+    b.append(d);
+  }catch(e){const b=$('#ai');if(b)b.innerHTML=`<div class="fb no">${e&&e.code==='not_granted'?'A análise do Claude não foi permitida nesta página.':e&&e.code==='rate_limited'?'Muitas análises seguidas; tente de novo em instantes.':'Não foi possível analisar agora.'}</div>`;if(e&&e.code==='not_granted'){sampleFn=null}}
+}
+function answer(v){
+  const q=ex.qs[ex.i];if(ex.ans)return;
+  const ok=q.inp?(norm(v)===norm(q.a)&&norm(v)!==''):v===q.a;
+  ex.ans={v,ok};if(ok){ex.ok++;ex.xp+=5}else ex.xp+=1;
+  stat(q.sk,ok);
+  if(q.w){const p=prof(),cd=p.cards[q.w.id];if(cd&&!ok&&cd.i>3){cd.i=Math.max(1,Math.round(cd.i/2));cd.d=addD(today(),1)}}
+  addXP(ok?5:1,'ex');render();setTimeout(()=>{const n=$('#nx');if(n)n.focus()},30);
+}
+
+function vPlano(){
+  const p=prof(),c=C(),t=today();
+  const rem=c.levels.filter(L=>L.n<=p.target).reduce((s,L)=>{const lw=words(p).filter(w=>w.lv===L.n&&learned(p,w)).length;return s+Math.max(0,L.off-lw)},0);
+  const dl=p.exam?diffD(t,p.exam):null;
+  const per=dl&&dl>0?Math.ceil(rem/dl):null;
+  const last=[...Array(14)].map((_,i)=>p.days[addD(t,-i)]?.newc||0).reduce((a,b)=>a+b,0)/14;
+  const eta=last>0?addD(t,Math.ceil(rem/last)):null;
+  const dow=new Date().getDay();
+  return `<div class="head"><h1>Plano de ${esc(PEOPLE[cur].name)}</h1><p>Defina a meta e o ritmo; o app calcula quanto estudar por dia.</p></div>
+  <section class="grid g2">
+  <form class="card" data-form="plano"><h2 style="margin-bottom:14px">Meta e ritmo</h2><div class="form">
+    <label class="f">Idioma e exame<select name="course">${Object.entries(COURSES).map(([k,v])=>`<option value="${k}" ${k===p.course?'selected':''}>${esc(v.name)} · ${esc(v.exam)}</option>`).join('')}</select></label>
+    <label class="f">Nível-alvo<select name="target">${c.levels.map(L=>`<option value="${L.n}" ${L.n===p.target?'selected':''}>${esc(L.label)}</option>`).join('')}</select></label>
+    <label class="f">Data da prova<input type="date" name="exam" value="${esc(p.exam)}"></label>
+    <label class="f">Meta diária (XP)<select name="goal">${[30,50,80,120].map(n=>`<option ${n===p.goal?'selected':''}>${n}</option>`).join('')}</select></label>
+    <label class="f">Palavras novas por dia<input type="number" name="newPer" min="0" max="50" value="${p.newPer}"></label>
+    <label class="f">Lembrete diário<input type="time" name="remind" value="${esc(p.remind)}"></label></div>
+    <button class="btn" style="margin-top:16px">Salvar plano</button>
+    <p class="mute" style="font-size:14px">O lembrete aparece em destaque na aba Hoje quando passa do horário e a meta ainda não foi batida.</p></form>
+  <div class="card"><h2>Quanto falta</h2>
+    <div class="kv" style="margin-top:12px"><span>Palavras até ${esc(c.levels[p.target-1].label)} (lista oficial)</span><b>${rem}</b>
+    <span>Dias até a prova</span><b>${dl===null?'sem data':dl<0?'já passou':dl}</b>
+    <span>Palavras novas por dia necessárias</span><b>${per??'–'}</b>
+    <span>Seu ritmo (média 14 dias)</span><b>${last.toFixed(1)}/dia</b>
+    <span>Nesse ritmo você chega em</span><b>${eta?fmtD(eta)+'/'+eta.slice(0,4):'–'}</b></div>
+    ${per&&per>p.newPer?`<div class="fb no" style="margin-top:14px">Para chegar a tempo, suba para <b>${per}</b> palavras novas por dia.</div>`:per?`<div class="fb ok" style="margin-top:14px">No ritmo planejado você chega a tempo.</div>`:''}
+    <h3 style="margin-top:20px">Semana de estudos</h3>
+    <ul class="sched">${[1,2,3,4,5,6,0].map(d=>`<li class="${d===dow?'t':''}"><span>${WD[d]}</span><span>${FOCUS[d][0]}${d===dow?' · hoje':''}</span></li>`).join('')}</ul></div>
+  </section>`;
+}
+
+function vProg(){
+  const p=prof(),c=C(),t=today();
+  const all=words(),lw=all.filter(w=>learned(p,w)).length,dom=all.filter(w=>p.cards[w.id]?.i>=21).length;
+  const tot=Object.values(p.days).reduce((a,d)=>({sec:a.sec+(d.sec||0),xp:a.xp+(d.xp||0),ex:a.ex+(d.ex||0)}),{sec:0,xp:0,ex:0});
+  const st=Object.keys(SK).map(k=>[k,p.stats[p.course+'-'+k]]);
+  const start=addD(t,-27),hx=[...Array(28)].map((_,i)=>addD(start,i));
+  const fut=[...Array(7)].map((_,i)=>{const k=addD(t,i);return [k,Object.entries(p.cards).filter(([id,cd])=>id.startsWith(p.course+':')&&(i===0?cd.d<=k:cd.d===k)).length]});
+  const fm=Math.max(1,...fut.map(f=>f[1]));
+  return `<div class="head"><h1>Desempenho de ${esc(PEOPLE[cur].name)}</h1><p>${esc(c.name)} · ${esc(c.exam)}</p></div>
+  <div class="kpis"><div class="kpi"><b>${lw}</b>palavras aprendidas<br><small>${dom} dominadas</small></div><div class="kpi"><b>${streak()}</b>dias seguidos<br><small>recorde ${p.best}</small></div><div class="kpi"><b>${Math.round(tot.sec/60)}</b>minutos estudados<br><small>${tot.xp} XP no total</small></div><div class="kpi"><b>${tot.ex}</b>exercícios feitos<br><small>${(()=>{const s=st.filter(x=>x[1]);const o=s.reduce((a,x)=>a+x[1].ok,0),n=s.reduce((a,x)=>a+x[1].n,0);return n?pct(o,n)+'% de acerto':'nenhum ainda'})()}</small></div></div>
+  <section class="grid g2">
+    <div class="card"><h2>Progresso por nível</h2>${c.levels.map(L=>{const I=levelInfo(p,L);return `<div class="brow"><span>${esc(L.label)}</span><div class="bar"><i style="width:${I.pc}%"></i></div><b>${I.pc}%</b></div>`}).join('')}</div>
+    <div class="card"><h2>Acerto por habilidade</h2>${st.filter(x=>x[0]!=='pron'||c.tones).map(([k,s])=>`<div class="brow"><span>${SK[k]}</span><div class="bar"><i style="width:${s?pct(s.ok,s.n):0}%"></i></div><b>${s?pct(s.ok,s.n)+'%':'–'}</b></div>`).join('')}<small>Porcentagem de acertos em todos os exercícios feitos.</small></div>
+    <div class="card"><h2>Últimas 4 semanas</h2><small>Cada quadrado é um dia; mais escuro, mais XP</small>
+      <div class="heat" style="margin-top:12px">${hx.slice(0,7).map(k=>`<span class="lbl">${WD[new Date(k+'T12:00').getDay()]}</span>`).join('')}${hx.map(k=>{const x=p.days[k]?.xp||0;const v=Math.min(1,x/p.goal);return `<i title="${fmtD(k)}: ${x} XP" style="background:${x?`color-mix(in srgb,var(--a) ${Math.round(25+v*75)}%,var(--soft))`:'var(--soft)'};${k===t?'outline:2px solid var(--a);outline-offset:1px':''}"></i>`}).join('')}</div></div>
+    <div class="card"><h2>Revisões dos próximos 7 dias</h2>${fut.map(([k,n],i)=>`<div class="brow"><span>${i===0?'Hoje':i===1?'Amanhã':WD[new Date(k+'T12:00').getDay()]+' '+fmtD(k)}</span><div class="bar"><i style="width:${n/fm*100}%"></i></div><b>${n}</b></div>`).join('')}</div>
+  </section>`;
+}
+
+/* ---------- caligrafia ---------- */
+function setupCanvas(){
+  const cv=$('#cv');if(!cv)return;
+  const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  cv.width=r.width*dpr;cv.height=r.height*dpr;
+  const g=cv.getContext('2d');g.scale(dpr,dpr);g.lineCap='round';g.lineJoin='round';g.lineWidth=Math.max(6,r.width*.045);const pr=document.createElement('i');pr.style.color='var(--a)';document.body.append(pr);g.strokeStyle=getComputedStyle(pr).color||'#101418';pr.remove();
+  let on=false;
+  const pt=e=>{const b=cv.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]};
+  cv.onpointerdown=e=>{on=true;cv.setPointerCapture(e.pointerId);const [x,y]=pt(e);g.beginPath();g.moveTo(x,y);g.lineTo(x+.1,y+.1);g.stroke()};
+  cv.onpointermove=e=>{if(!on)return;const [x,y]=pt(e);g.lineTo(x,y);g.stroke()};
+  cv.onpointerup=cv.onpointercancel=()=>{on=false};
+}
+
+/* ---------- render ---------- */
+function render(){
+  document.body.dataset.p=cur;
+  document.querySelectorAll('.who button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k===cur));
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.k===view));
+  const V={hoje:vHoje,trilha:vTrilha,cards:vCards,ex:vEx,plano:vPlano,prog:vProg};
+  try{$('#app').innerHTML=V[view]()}catch(e){$('#app').innerHTML='<div class="card">Algo deu errado ao montar esta tela. Recarregue a página.</div>';console.error(e)}
+  if(view==='ex'&&ex&&ex.type==='cal')setupCanvas();
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,k=b.dataset.k,p=prof();
+  if(a==='who'){if(k!==cur){cur=k;LS.set('mc-cur',k);ex=null;fc=null;render();scrollTo({top:0})}}
+  else if(a==='view'||a==='go'){view=k;LS.set('mc-view',k);if(k==='ex')ex=null;render();scrollTo({top:0})}
+  else if(a==='say')say(k);
+  else if(a==='show'){fc.shown=true;render();say(byId(fc.q[fc.i]).h)}
+  else if(a==='rate'){rate(+k)}
+  else if(a==='dir'){fc.dir=k;fc.shown=false;render()}
+  else if(a==='more'){day().extra=(day().extra||0)+5;save();fc=null;render()}
+  else if(a==='unit'){p.units[k]=!p.units[k];if(p.units[k]){addXP(10);toast('Unidade concluída · +10 XP')}else save();render()}
+  else if(a==='start'){startEx(k);scrollTo({top:0})}
+  else if(a==='exit'){if(dict&&dict.active())dict.stop().catch(()=>{});ex=null;render()}
+  else if(a==='ans')answer(k);
+  else if(a==='next'){ex.i++;ex.ans=null;ex.ci=0;render();autoSay()}
+  else if(a==='cal'){view='ex';ex={type:'cal',i:0,ok:0,xp:0,ci:0,qs:[byId(k),...shuffle(pool().filter(w=>w.id!==k)).slice(0,4)]};render();scrollTo({top:0})}
+  else if(a==='ci'){ex.ci=+k;render()}
+  else if(a==='clear'){setupCanvas()}
+  else if(a==='ghost'){ex.hide=!ex.hide;$('#cb').classList.toggle('hide',ex.hide);b.textContent=ex.hide?'Mostrar modelo':'Esconder modelo'}
+  else if(a==='mic'){
+    if(!dict||!ex)return;
+    if(dict.active()){dict.stop().catch(()=>{});return}
+    ex.heard='';ex.res=null;ex.err='';ex.listening=true;
+    const pr=dict.start({language:C().tts});
+    const hd=$('#heard');if(hd)hd.innerHTML='<span class="mute" id="partial"></span>';
+    const rs=$('#ai');if(rs)rs.innerHTML='';
+    pr.catch(err=>{ex.listening=false;const m={not_granted:'O microfone não foi liberado para esta página.',dismissed:'Permissão fechada sem resposta; toque no microfone para tentar de novo.',unavailable:'O ditado neste idioma não está disponível para esta conta ou navegador.',rate_limited:'O microfone está ocupado; tente de novo em instantes.',stopped:''}[err&&err.code];if(m===''){return}ex.err=m||'O microfone falhou; tente de novo.';ex.st='idle';ex.res=null;render()});
+  }
+  else if(a==='fretry'){ex.heard='';ex.res=null;ex.err='';render()}
+  else if(a==='fnext'){if(dict&&dict.active())dict.stop().catch(()=>{});ex.i++;ex.heard='';ex.res=null;ex.err='';render()}
+  else if(a==='ai'){falaAI()}
+  else if(a==='calnext'){ex.ok++;ex.xp+=3;addXP(3,'ex');ex.i++;ex.ci=0;render()}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.act==='miss'){const p=prof(),k=today();const l=p.miss[k]||(p.miss[k]=[]);const m=t.dataset.k;
+    if(t.checked){if(!l.includes(m)){l.push(m);addXP(10,'miss');toast('Atividade feita · +10 XP')}}else{p.miss[k]=l.filter(x=>x!==m);day().xp=Math.max(0,day().xp-10);save()}render()}
+  if(t.dataset.act==='course'){const p=prof();p.course=t.value;p.target=Math.min(p.target,COURSES[t.value].levels.length);fc=null;ex=null;save();render()}
+});
+document.addEventListener('submit',e=>{
+  const f=e.target;e.preventDefault();const p=prof(),d=Object.fromEntries(new FormData(f));
+  if(f.dataset.form==='escr')answer(d.v||'');
+  else if(f.dataset.form==='add'){const h=d.h.trim(),c=p.course;if(!h)return;if(words().some(w=>w.h===h)){toast('Essa palavra já está no baralho');return}p.custom.push({c,h,p:d.p.trim(),m:d.m.trim(),lv:+d.lv});save();fc=null;render();toast('Palavra adicionada')}
+  else if(f.dataset.form==='plano'){const ch=d.course!==p.course;p.course=d.course;p.target=Math.min(+d.target||1,COURSES[d.course].levels.length);p.exam=d.exam||'';p.goal=+d.goal||50;p.newPer=Math.max(0,Math.min(50,+d.newPer||0));p.remind=d.remind||'19:00';if(ch){fc=null;ex=null}fc=null;save();render();toast('Plano salvo')}
+});
+function rate(q){
+  const p=prof(),id=fc.q[fc.i];if(!id||!fc.shown)return;
+  const was=p.cards[id];p.cards[id]=sched(was,q);
+  if(!was)day().newc=(day().newc||0)+1;
+  day().cards=(day().cards||0)+1;
+  if(q===0)fc.q.splice(Math.min(fc.q.length,fc.i+4),0,id);
+  fc.i++;fc.done++;fc.shown=false;addXP(q===0?1:2);render();
+}
+document.addEventListener('keydown',e=>{
+  if(view!=='cards'||!fc||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if((e.key===' '||e.key==='Enter')&&!fc.shown&&fc.q[fc.i]){e.preventDefault();fc.shown=true;render();say(byId(fc.q[fc.i]).h)}
+  else if(fc.shown&&/^[1-4]$/.test(e.key))rate(+e.key-1);
+});
+setInterval(()=>{if(view==='hoje')render()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)for(const k in dirty)if(dirty[k]){clearTimeout(timers[k]);flush(k)}});
+
+render();
+setSync('Salvo neste navegador');
+
+/* ---------- microfone e Claude ---------- */
+function webDict(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;
+  let rec=null,act=false,P=()=>{},F=()=>{},S=()=>{},stopRes=null;
+  return {
+    start(o={}){return new Promise((res,rej)=>{try{
+      rec=new SR();rec.lang=o.language||'zh-CN';rec.interimResults=true;rec.continuous=true;let why='stopped';
+      rec.onstart=()=>{act=true;S({state:'listening'});res()};
+      rec.onresult=e=>{let it='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)F({text:r[0].transcript});else it+=r[0].transcript}P({text:it})};
+      rec.onerror=e=>{const c=e.error==='not-allowed'||e.error==='service-not-allowed'?'not_granted':e.error==='language-not-supported'?'unavailable':e.error==='no-speech'||e.error==='aborted'?null:'upstream_error';if(c){why=c;if(!act)rej({code:c})}};
+      rec.onend=()=>{act=false;S({state:'idle',reason:why});if(stopRes){stopRes();stopRes=null}};
+      S({state:'starting'});rec.start();
+    }catch(e){rej({code:'upstream_error'})}})},
+    stop(){if(!rec||!act)return Promise.resolve();return new Promise(r=>{stopRes=r;rec.stop()})},
+    active(){return act},onPartial(h){P=h},onFinal(h){F=h},onState(h){S=h}
+  };
+}
+(async()=>{
+  await HomeStore.ready;const hasC=typeof claude!=='undefined'&&claude.use;
+  try{let d=null;if(hasC){try{d=await claude.use('dictation')}catch(e){}}if(!d)d=webDict();if(d){dict=d;
+    d.onPartial(({text})=>{const p=$('#partial');if(p&&ex&&ex.type==='fala')p.textContent=text});
+    d.onFinal(({text})=>{if(!ex||ex.type!=='fala'||!ex.listening)return;ex.heard=(ex.heard+text).replace(/^\s+/,'');const hd=$('#heard');if(hd){hd.textContent=ex.heard;const s=document.createElement('span');s.className='mute';s.id='partial';hd.append(s)}
+      const it=ex.qs[ex.i];if(units(ex.heard).length>=units(it.h).length)d.stop().catch(()=>{})});
+    d.onState(({state})=>{falaState(state);if(state==='idle'&&ex&&ex.type==='fala'&&ex.listening){ex.listening=false;falaEval()}});
+    if(view==='ex'&&ex&&ex.type==='fala')render()}}catch(e){}
+  if(hasC)try{const s=await claude.use('sample');if(s){sampleFn=s;if(view==='ex'&&ex&&ex.type==='fala'&&ex.res)render()}}catch(e){}
+})();
+
+/* ---------- nuvem ---------- */
+(async()=>{
+  const H=await HomeStore.ready;const d=H.mode==='local'?null:H.db;
+  cur=H.me==='b'?'paulinho':'julia';LS.set('mc-cur',cur);render();if(!d){setSync('Salvo só neste aparelho');return}
+  if(!d){setSync('Salvo só neste navegador');return}
+  db=d;setSync('Conectando…');
+  for(const k of ['julia','paulinho']){
+    const tm=setTimeout(()=>setSync('Nuvem demorando; salvando neste navegador'),10000);
+    db.doc('perfis/'+k).onSnapshot(s=>{
+      if(!s.metadata.fromCache){clearTimeout(tm)}
+      if(s.metadata.hasPendingWrites||dirty[k]||saving[k])return;
+      if(s.exists){
+        const r=s.data()||{};
+        if((r.ts||0)>(P[k].ts||0)){P[k]=Object.assign(blank(),JSON.parse(JSON.stringify(r)));LS.set('mc-'+k,JSON.stringify(P[k]));
+          const busy=(view==='ex'&&ex)||(view==='cards'&&fc&&fc.i>0)||document.activeElement?.matches?.('input,select');
+          if(k===cur&&!busy)render()}
+        else if((P[k].ts||0)>(r.ts||0)&&!s.metadata.fromCache){dirty[k]=true;flush(k)}
+      }else if(!s.metadata.fromCache&&P[k].ts){dirty[k]=true;flush(k)}
+      if(!s.metadata.fromCache)setSync('Salvo na nuvem');
+    },()=>{db=null;setSync('Salvo só neste navegador')});
+  }
+})();
+}
+</script>
+</body>
+</html>
