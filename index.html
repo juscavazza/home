@@ -293,7 +293,7 @@ function vInicio(){
   <section class="card"><h2>Próximos na agenda<button class="act" data-tab="agenda">Agenda</button></h2>
   ${prox.length?prox.map(rowEvento).join(''):`<div class="empty">Nenhum compromisso marcado.</div>`}</section>
   <section class="card"><h2>Atividades da semana<button class="act" data-tab="ativ">Ver</button></h2>
-  <div class="row"><span class="chip-c" style="background:var(--ink);color:var(--bg);font-family:'Noto Serif SC',serif">学</span><div class="t"><b>Mandarim em Casa</b><small>Trilha HSK, flashcards e pronúncia</small></div><a class="act" href="${MANDARIM_URL}" style="text-decoration:none">Abrir</a></div>
+  <div class="row"><span class="chip-c" style="background:var(--ink);color:var(--bg);font-family:'Noto Serif SC',serif">学</span><div class="t"><b>Mandarim em Casa</b><small>Do zero: frases, jogos, fala e leitura</small></div><a class="act" href="${MANDARIM_URL}" style="text-decoration:none">Abrir</a></div>
   <div class="row"><span class="chip-c" style="background:var(--ink);color:var(--bg)">En</span><div class="t"><b>Inglês em Casa</b><small>Prova de nível, jogos, fala e leitura</small></div><a class="act" href="${INGLES_URL}" style="text-decoration:none">Abrir</a></div>
   ${S.atividades.map(a=>{const n=sem.filter(d=>S.registros.some(r=>r.ativ===a.id&&r.data===d)).length;return`<div class="row"><span class="chip-c" style="background:var(--steel);color:var(--ink)">${esc((a.nome||'?')[0])}</span><div class="t"><b>${esc(a.nome)}</b><small>${n} de ${a.metaSemana||'—'} nesta semana</small></div></div>`}).join('')}</section>
   <section class="card"><h2>Movimento recente</h2>
@@ -388,7 +388,7 @@ function vAgenda(){
 // ---------- views: atividades ----------
 function vAtiv(){
   const sem=semana(),t=today();
-  return`<section class="hero"><div class="lbl">Idiomas</div><div style="display:flex;align-items:center;gap:14px;margin-top:8px"><span style="width:64px;height:64px;border-radius:18px;background:#fff;color:#101214;display:grid;place-items:center;font:600 34px 'Noto Serif SC',serif;flex:none">学</span><div><div class="big" style="font-size:28px;margin:0">Mandarim em Casa</div><div class="sub">Trilha HSK, flashcards, tons, caligrafia e análise de pronúncia. Cada um com seu progresso.</div></div></div>
+  return`<section class="hero"><div class="lbl">Idiomas</div><div style="display:flex;align-items:center;gap:14px;margin-top:8px"><span style="width:64px;height:64px;border-radius:18px;background:#fff;color:#101214;display:grid;place-items:center;font:600 34px 'Noto Serif SC',serif;flex:none">学</span><div><div class="big" style="font-size:28px;margin:0">Mandarim em Casa</div><div class="sub">Do zero, no mesmo formato do Inglês: frases para fornecedores, jogos, fala e leitura.</div></div></div>
   <a class="go" href="${MANDARIM_URL}">Abrir o Mandarim</a></section>
   <section class="hero" style="margin-top:12px"><div class="lbl">Idiomas</div><div style="display:flex;align-items:center;gap:14px;margin-top:8px"><span style="width:64px;height:64px;border-radius:18px;background:#fff;color:#101214;display:grid;place-items:center;font:700 26px 'Inter Tight',Inter,sans-serif;flex:none">En</span><div><div class="big" style="font-size:28px;margin:0">Inglês em Casa</div><div class="sub">Prova de nível, trilha do Básico 1 ao Intermediário 3, jogos, pronúncia e leitura com resumo falado.</div></div></div>
   <a class="go" href="${INGLES_URL}">Abrir o Inglês</a></section>
