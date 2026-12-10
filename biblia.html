@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bíblia em 1 ano</title>
+<meta name="claude:search" content="Plano para ler a Bíblia inteira em um ano, a dois: o Antigo Testamento em ordem cronológica e histórica, o Novo Testamento todo dia, ligações entre os dois e uma provinha de três perguntas por dia. Cada pessoa marca o que leu e vê o progresso do outro. Visual preto e branco em cartões, feito para o celular.">
+<meta name="theme-color" content="#101214">
+<script src="config.js"></script>
+<script src="store.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sereno e constante, como um marcador de página; nada de pressa nem de cobrança.
+   IDEA: o caderninho de leitura diária: cada dia é uma página com a passagem do AT, a do NT e o fio que liga as duas.
+   PICTURE: o cartão preto do dia, com as duas leituras grandes em serifa e a linha do tempo da história de Israel embaixo.
+   COLOUR and TYPE: aço #d5dbe0, preto, branco, como o resto do Alencar's Home; Source Serif para as passagens, Inter para o resto.
+   LAYOUT: coluna de app, abas embaixo (Hoje, Plano, Progresso), provinha numa folha que sobe. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f3,#101214);--panel:light-dark(#fff,#1b1f22);--steel:light-dark(#d5dbe0,#2a3035);--ink:light-dark(#101418,#f2f4f5);--mute:light-dark(#5d6870,#98a3ab);--line:light-dark(#dfe4e8,#2a3035);--red:#e8251a;--ok:light-dark(#127a3e,#4fd18b);--okbg:light-dark(#e3f5ea,#11291c);--badbg:light-dark(#fde6e4,#331513);--hero:#101214}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.01em}
+.serif{font-family:"Source Serif 4",Georgia,serif}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 96px)}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;text-decoration:none;font-size:26px;line-height:1;background:var(--panel);flex:none}
+.top .tt{flex:1}.top small{font-size:13px;font-weight:600;color:var(--mute)}
+.top h1{font-size:24px;margin:0;line-height:1.1}
+.av{width:40px;height:40px;border-radius:14px;display:grid;place-items:center;font:700 16px "Inter Tight",Inter,sans-serif;flex:none;background:var(--ink);color:var(--bg);border:0}
+.av.b{background:#8c99a3;color:#101214}
+.hero{background:var(--hero);color:#fff;border-radius:24px;padding:20px;position:relative;overflow:hidden}
+.hero .lbl{font-size:14px;color:#b9c2c9;display:flex;align-items:center;gap:8px}
+.hero .day{font:700 15px "Inter Tight",Inter,sans-serif;color:#fff}
+.nav{display:flex;align-items:center;gap:6px;margin-left:auto}
+.nav button{width:36px;height:36px;border-radius:12px;border:0;background:#22272b;color:#fff;font-size:18px}
+.rd{margin-top:14px;display:grid;gap:10px}
+.rd div{background:#1b1f22;border-radius:16px;padding:12px 14px}
+.rd small{display:block;color:#98a3ab;font-size:12px;font-weight:600;letter-spacing:.02em}
+.rd b{display:block;font:600 22px/1.25 "Source Serif 4",Georgia,serif;margin-top:2px}
+.era{display:inline-flex;margin-top:12px;font-size:13px;color:#d5dbe0;background:#22272b;border-radius:999px;padding:6px 11px}
+.acts{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.hbtn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:999px;border:0;font-weight:700;font-size:15px;min-height:46px;background:#fff;color:#101214}
+.hbtn.ghost{background:transparent;color:#fff;border:1px solid #3a4148}
+.hbtn.done{background:#4fd18b;color:#0b2416}
+.who{margin-top:12px;font-size:13px;color:#b9c2c9}
+.card{background:var(--panel);border-radius:20px;padding:16px;margin-top:12px}
+.card h2{font-size:17px;margin:0 0 8px;display:flex;align-items:center;gap:8px}
+.note{font-size:13px;color:var(--mute)}
+.link{border-top:1px solid var(--line);padding:12px 0}.link:first-of-type{border-top:0;padding-top:2px}
+.link .refs{font:600 15px "Inter Tight",Inter,sans-serif;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.link .refs span{background:var(--steel);border-radius:8px;padding:2px 8px}
+.link p{margin:6px 0 0;font-size:15px}
+.qb{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:8px 14px;font-size:14px;min-height:40px}
+.line{display:flex;gap:4px;margin-top:14px}
+.line i{flex:1;height:6px;border-radius:9px;background:#2a3035}.line i.on{background:#fff}.line i.cur{background:#8c99a3}
+.month{font:600 13px Inter,sans-serif;color:var(--mute);margin:16px 4px 6px}
+.dayrow{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel);border:0;border-radius:14px;width:100%;text-align:left;margin-bottom:6px}
+.dayrow .n{font:700 14px "Inter Tight",Inter,sans-serif;width:40px;flex:none;color:var(--mute)}
+.dayrow .t{flex:1}.dayrow .t b{display:block;font-weight:600;font-size:15px}.dayrow .t small{color:var(--mute);font-size:12px}
+.dayrow.today{outline:2px solid var(--ink)}
+.chk{display:flex;gap:4px}.chk span{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font:700 11px "Inter Tight",Inter,sans-serif;background:var(--steel);color:var(--mute)}
+.chk span.y{background:var(--ink);color:var(--bg)}.chk span.y.b{background:#8c99a3;color:#101214}
+.seg{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-top:12px}
+.seg button{flex:none;border:0;background:var(--panel);border-radius:999px;padding:8px 14px;font-size:14px;min-height:38px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stats div{background:var(--bg);border-radius:14px;padding:12px}
+.stats b{display:block;font:700 26px "Inter Tight",Inter,sans-serif}.stats small{color:var(--mute);font-size:13px}
+.bar{height:10px;border-radius:9px;background:var(--steel);overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--ink)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px);z-index:10}
+.tabs nav{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.tab{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mute);padding:6px 0;min-height:50px}
+.tab svg{width:22px;height:22px}.tab[aria-current=page]{color:var(--ink);font-weight:600}
+</style>
+<div class="app">
+  <header class="top"><a class="back" href="index.html" aria-label="Voltar ao início">‹</a><div class="tt"><small>Alencar's Home</small><h1 id="title">Bíblia em 1 ano</h1></div><button class="av" id="meAv" aria-label="Trocar pessoa">?</button></header>
+  <main id="view"><section class="hero"><div class="lbl">Carregando…</div></section></main>
+</div>
+<div class="tabs"><nav>
+  <button class="tab" data-tab="hoje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4zM20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/></svg>Hoje</button>
+  <button class="tab" data-tab="plano"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Plano</button>
+  <button class="tab" data-tab="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progresso</button>
+</nav></div>
+
+<style>
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:none;align-items:flex-end;justify-content:center}
+.scrim.on{display:flex}
+.sheet{background:var(--panel);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom) + 18px);max-height:92vh;overflow-y:auto}
+.grab{width:40px;height:5px;border-radius:9px;background:var(--steel);margin:0 auto 12px}
+.sheet h3{font-size:20px;margin:4px 0 12px;line-height:1.25}
+.qk{font-size:13px;font-weight:600;color:var(--mute)}
+.opts{display:grid;gap:10px;margin-top:8px}
+.opt{border:2px solid var(--line);background:var(--bg);border-radius:16px;padding:14px 16px;text-align:left;font-size:16px;min-height:54px}
+.opt.right{border-color:var(--ok);background:var(--okbg)}.opt.wrong{border-color:var(--red);background:var(--badbg)}
+.btn{width:100%;min-height:52px;border-radius:16px;border:0;background:var(--ink);color:var(--bg);font-weight:700;font-size:16px;margin-top:16px}
+.pdots{display:flex;gap:6px;margin-bottom:10px}.pdots i{flex:1;height:6px;border-radius:9px;background:var(--steel)}.pdots i.on{background:var(--ink)}
+.end{text-align:center;padding:20px 0}.end b{display:block;font:700 54px "Inter Tight",Inter,sans-serif}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:14px;z-index:50;display:none}
+</style>
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+{
+const BK={Gn:['Gênesis',50,1533],'Êx':['Êxodo',40,1213],Lv:['Levítico',27,859],Nm:['Números',36,1288],Dt:['Deuteronômio',34,959],Js:['Josué',24,658],Jz:['Juízes',21,618],Rt:['Rute',4,85],'1Sm':['1 Samuel',31,810],'2Sm':['2 Samuel',24,695],'1Rs':['1 Reis',22,816],'2Rs':['2 Reis',25,719],'1Cr':['1 Crônicas',29,942],'2Cr':['2 Crônicas',36,822],Ed:['Esdras',10,280],Ne:['Neemias',13,406],Et:['Ester',10,167],'Jó':['Jó',42,1070],Sl:['Salmos',150,2461],Pv:['Provérbios',31,915],Ec:['Eclesiastes',12,222],Ct:['Cânticos',8,117],Is:['Isaías',66,1292],Jr:['Jeremias',52,1364],Lm:['Lamentações',5,154],Ez:['Ezequiel',48,1273],Dn:['Daniel',12,357],Os:['Oseias',14,197],Jl:['Joel',3,73],Am:['Amós',9,146],Ob:['Obadias',1,21],Jn:['Jonas',4,48],Mq:['Miqueias',7,105],Na:['Naum',3,47],Hc:['Habacuque',3,56],Sf:['Sofonias',3,53],Ag:['Ageu',2,38],Zc:['Zacarias',14,211],Ml:['Malaquias',4,55],
+Mt:['Mateus',28,1071],Mc:['Marcos',16,678],Lc:['Lucas',24,1151],Jo:['João',21,879],At:['Atos',28,1007],Rm:['Romanos',16,433],'1Co':['1 Coríntios',16,437],'2Co':['2 Coríntios',13,257],Gl:['Gálatas',6,149],Ef:['Efésios',6,155],Fp:['Filipenses',4,104],Cl:['Colossenses',4,95],'1Ts':['1 Tessalonicenses',5,89],'2Ts':['2 Tessalonicenses',3,47],'1Tm':['1 Timóteo',6,113],'2Tm':['2 Timóteo',4,83],Tt:['Tito',3,46],Fm:['Filemom',1,25],Hb:['Hebreus',13,303],Tg:['Tiago',5,108],'1Pe':['1 Pedro',5,105],'2Pe':['2 Pedro',3,61],'1Jo':['1 João',5,105],'2Jo':['2 João',1,13],'3Jo':['3 João',1,14],Jd:['Judas',1,25],Ap:['Apocalipse',22,404]};
+const E=['Origens','Tempo dos patriarcas','Êxodo e deserto','Conquista e juízes','Reino unido: Saul e Davi','Reino de Salomão','Reino dividido','Profetas antes da queda de Israel (722 a.C.)','Judá até o exílio (586 a.C.)','Exílio na Babilônia','Volta do exílio'];
+const OTSEQ=[['Gn',1,11,0],['Jó',1,42,1],['Gn',12,50,1],['Êx',1,40,2],['Lv',1,27,2],['Nm',1,36,2],['Dt',1,34,2],['Js',1,24,3],['Jz',1,21,3],['Rt',1,4,3],['1Sm',1,31,4],['1Cr',1,10,4],['2Sm',1,24,4],['1Cr',11,29,4],['1Rs',1,11,5],['2Cr',1,9,5],['Pv',1,31,5],['Ec',1,12,5],['Ct',1,8,5],['1Rs',12,22,6],['2Cr',10,20,6],['2Rs',1,14,6],['2Cr',21,25,6],['Jn',1,4,7],['Am',1,9,7],['2Rs',15,17,7],['2Cr',26,28,7],['Os',1,14,7],['Is',1,39,7],['Mq',1,7,7],['2Rs',18,20,8],['2Cr',29,32,8],['Is',40,66,8],['Na',1,3,8],['2Rs',21,23,8],['2Cr',33,35,8],['Sf',1,3,8],['Hc',1,3,8],['Jl',1,3,8],['2Rs',24,25,8],['2Cr',36,36,8],['Jr',1,52,8],['Lm',1,5,9],['Ob',1,1,9],['Ez',1,48,9],['Dn',1,12,9],['Ed',1,6,10],['Ag',1,2,10],['Zc',1,14,10],['Et',1,10,10],['Ed',7,10,10],['Ne',1,13,10],['Ml',1,4,10]];
+const NTSEQ=[['Mt',1,28],['Mc',1,16],['Lc',1,24],['Jo',1,21],['At',1,14],['Gl',1,6],['Tg',1,5],['At',15,18],['1Ts',1,5],['2Ts',1,3],['At',19,20],['1Co',1,16],['2Co',1,13],['Rm',1,16],['At',21,28],['Ef',1,6],['Fp',1,4],['Cl',1,4],['Fm',1,1],['1Tm',1,6],['Tt',1,3],['2Tm',1,4],['1Pe',1,5],['2Pe',1,3],['Jd',1,1],['Hb',1,13],['1Jo',1,5],['2Jo',1,1],['3Jo',1,1],['Ap',1,22]];
+function build(){
+ const N=365;
+ const ot=[];OTSEQ.forEach(([b,a,z,e])=>{for(let c=a;c<=z;c++)ot.push({b,c,e,w:BK[b][2]/BK[b][1]})});
+ const nt=[];NTSEQ.forEach(([b,a,z])=>{for(let c=a;c<=z;c++)nt.push({b,c})});
+ const days=Array.from({length:N},()=>({ot:[],nt:[],ps:[]}));
+ const tot=ot.reduce((s,x)=>s+x.w,0),T=tot/N;let cum=0;
+ ot.forEach(x=>{const mid=cum+x.w/2;cum+=x.w;days[Math.min(N-1,Math.floor(mid/T))].ot.push(x)});
+ const psDays=[];
+ for(let d=0;d<N;d++){const a=Math.floor(d*nt.length/N),b=Math.floor((d+1)*nt.length/N);if(b>a)days[d].nt.push(...nt.slice(a,b));else psDays.push(d)}
+ const ps=[];for(let c=1;c<=150;c++)ps.push({b:'Sl',c,w:c===119?8:1});
+ const tp=ps.reduce((s,x)=>s+x.w,0),Tp=tp/psDays.length;cum=0;
+ ps.forEach(x=>{const mid=cum+x.w/2;cum+=x.w;days[psDays[Math.min(psDays.length-1,Math.floor(mid/Tp))]].ps.push(x)});
+ return days;
+}
+
+/* Perguntas: chave "Livro capítulo" → [pergunta, certa, errada, errada] */
+const QB={
+'Gn 1':['O que Deus criou no primeiro dia?','A luz','O sol e a lua','Os animais'],
+'Gn 2':['De que parte de Adão Deus formou a mulher?','De uma costela','Do pó da terra','Da mão'],
+'Gn 3':['Que animal enganou Eva no jardim?','A serpente','O corvo','O leão'],
+'Gn 4':['Qual era o trabalho de Abel?','Pastor de ovelhas','Lavrador','Ferreiro'],
+'Gn 5':['Quem andou com Deus e foi tomado por Ele, sem passar pela morte?','Enoque','Matusalém','Lameque'],
+'Gn 6':['O que Deus mandou Noé construir?','Uma arca','Uma torre','Um altar'],
+'Gn 7':['Por quantos dias e noites choveu sobre a terra?','Quarenta','Sete','Cento e cinquenta'],
+'Gn 8':['Que ave voltou com uma folha de oliveira no bico?','A pomba','O corvo','A águia'],
+'Gn 9':['Qual foi o sinal da aliança de Deus com Noé?','O arco nas nuvens','Uma estrela','A circuncisão'],
+'Gn 10':['Quem é chamado de poderoso caçador diante do Senhor?','Ninrode','Cuxe','Jafé'],
+'Gn 11':['Por que Deus confundiu a língua das pessoas em Babel?','Construíam uma torre para fazer um nome para si','Recusavam-se a plantar','Adoravam o sol'],
+'Gn 12':['O que Deus mandou Abrão fazer?','Sair da sua terra para a terra que Ele mostraria','Construir uma cidade em Ur','Voltar para o Egito'],
+'Gn 13':['Por que Abrão e Ló se separaram?','Os pastores dos dois brigavam por espaço','Ló roubou de Abrão','Deus mandou Ló para o Egito'],
+'Gn 14':['Que rei e sacerdote abençoou Abrão com pão e vinho?','Melquisedeque','Abimeleque','Faraó'],
+'Gn 15':['Abrão creu no Senhor, e isso lhe foi contado como…','Justiça','Sabedoria','Riqueza'],
+'Gn 16':['Quem era a serva egípcia de Sarai?','Agar','Bila','Quetura'],
+'Gn 17':['Que novo nome Deus deu a Abrão?','Abraão','Israel','Isaque'],
+'Gn 18':['Por que Sara riu?','Ouviu que teria um filho na velhice','Viu Abraão tropeçar','Os anjos contaram uma piada'],
+'Gn 19':['O que aconteceu com a mulher de Ló ao olhar para trás?','Virou uma estátua de sal','Ficou cega','Voltou para Sodoma'],
+'Gn 20':['Abraão disse ao rei Abimeleque que Sara era sua…','Irmã','Serva','Filha'],
+'Gn 21':['Qual o nome do filho prometido que nasceu de Sara?','Isaque','Ismael','Jacó'],
+'Gn 22':['O que Deus providenciou no lugar de Isaque?','Um carneiro preso pelos chifres','Um cordeiro do rebanho','Uma pomba'],
+'Gn 23':['Onde Sara foi sepultada?','Na caverna de Macpela','Em Betel','No Egito'],
+'Gn 24':['Quem foi escolhida como esposa para Isaque?','Rebeca','Raquel','Lia'],
+'Gn 25':['O que Esaú vendeu a Jacó por um prato de comida?','Seu direito de primogenitura','Suas terras','Seus camelos'],
+'Gn 26':['Na fome, para onde Isaque foi morar, por ordem de Deus?','Gerar','Egito','Ur'],
+'Gn 27':['Como Jacó enganou Isaque para receber a bênção?','Vestiu as roupas de Esaú e cobriu os braços com peles','Fingiu estar doente','Pediu a Rebeca para falar por ele'],
+'Gn 28':['O que Jacó viu em sonho em Betel?','Uma escada até o céu, com anjos','Sete vacas gordas','Uma sarça em chamas'],
+'Gn 29':['Com quem Labão casou Jacó primeiro, sem ele saber?','Lia','Raquel','Diná'],
+'Gn 30':['Quem foi o primeiro filho de Raquel?','José','Benjamim','Rúben'],
+'Gn 31':['O que Raquel levou escondido da casa do pai?','Os ídolos da família','O ouro de Labão','As melhores ovelhas'],
+'Gn 32':['Que nome Jacó recebeu depois de lutar até o amanhecer?','Israel','Abraão','Judá'],
+'Gn 33':['Como Esaú recebeu Jacó no reencontro?','Correu, abraçou e beijou o irmão','Atacou com quatrocentos homens','Recusou-se a vê-lo'],
+'Gn 35':['Onde Raquel morreu, ao dar à luz Benjamim?','No caminho de Efrata, isto é, Belém','Em Harã','Em Hebrom'],
+'Gn 37':['O que os irmãos fizeram com José?','Venderam aos ismaelitas','Deixaram no deserto','Levaram ao faraó'],
+'Gn 39':['Por que José foi preso no Egito?','Foi acusado falsamente pela mulher de Potifar','Roubou o copo do rei','Fugiu do trabalho'],
+'Gn 40':['De quem José interpretou os sonhos na prisão?','Do copeiro e do padeiro do faraó','Do faraó e da rainha','De dois soldados'],
+'Gn 41':['O que significavam as sete vacas gordas e as sete magras?','Sete anos de fartura e sete de fome','Sete reis do Egito','Sete pragas'],
+'Gn 42':['Que irmão ficou preso no Egito enquanto os outros voltavam?','Simeão','Rúben','Benjamim'],
+'Gn 44':['No saco de quem foi achado o copo de José?','De Benjamim','De Judá','De Simeão'],
+'Gn 45':['O que José disse aos irmãos ao se revelar?','Que Deus o enviou adiante deles para preservar vidas','Que agora seriam seus escravos','Que contaria tudo ao faraó'],
+'Gn 46':['Em que região do Egito a família de Jacó foi morar?','Gósen','Mênfis','Tebas'],
+'Gn 48':['Que netos Jacó abençoou, cruzando as mãos?','Efraim e Manassés','Perez e Zerá','Rúben e Simeão'],
+'Gn 49':['Sobre qual filho Jacó disse que o cetro não se afastaria?','Judá','José','Levi'],
+'Gn 50':['O que José disse aos irmãos depois da morte de Jacó?','Vocês planejaram o mal, mas Deus o tornou em bem','Agora vou me vingar','Saiam do Egito'],
+'Jó 1':['O que Jó fez ao saber que tinha perdido tudo?','Adorou a Deus','Amaldiçoou a Deus','Fugiu para outra terra'],
+'Jó 2':['Quantos amigos vieram consolar Jó?','Três','Dois','Sete'],
+'Jó 3':['O que Jó amaldiçoou no capítulo 3?','O dia em que nasceu','Seus amigos','Sua casa'],
+'Jó 4':['Qual dos amigos falou primeiro?','Elifaz','Bildade','Zofar'],
+'Jó 7':['Jó diz que seus dias são mais velozes que…','A lançadeira do tecelão','Um cavalo','O vento do deserto'],
+'Jó 8':['Qual amigo fala no capítulo 8?','Bildade','Elifaz','Eliú'],
+'Jó 11':['Qual amigo fala no capítulo 11?','Zofar','Bildade','Elifaz'],
+'Jó 14':['Segundo Jó 14, o ser humano nascido de mulher vive…','Poucos dias e cheio de inquietação','Muitos anos em paz','Para sempre na terra'],
+'Jó 19':['Jó declara: “Eu sei que o meu ___ vive”.','Redentor','Rei','Amigo'],
+'Jó 28':['Segundo Jó 28, o temor do Senhor é…','A sabedoria','A riqueza','A força'],
+'Jó 31':['Com quem Jó diz ter feito uma aliança para não olhar com cobiça?','Com os seus olhos','Com os amigos','Com o rei'],
+'Jó 32':['Que jovem falou depois que os três amigos se calaram?','Eliú','Temã','Elifaz'],
+'Jó 38':['De onde o Senhor respondeu a Jó?','De um redemoinho','De uma sarça','Do monte Sinai'],
+'Jó 40':['Que animal enorme Deus descreve no capítulo 40?','Beemote','Leviatã','Leão'],
+'Jó 41':['Que criatura do mar Deus descreve no capítulo 41?','Leviatã','Beemote','Baleia'],
+'Jó 42':['Como termina a história de Jó?','Deus lhe dá o dobro do que tinha antes','Ele morre pobre','Muda-se para o Egito'],
+'Êx 1':['O que o faraó mandou fazer com os meninos hebreus?','Lançá-los no rio','Educá-los no palácio','Mandá-los a Canaã'],
+'Êx 2':['Quem tirou o bebê Moisés do rio?','A filha do faraó','Miriã','A mãe de Moisés'],
+'Êx 3':['Como Deus apareceu a Moisés no monte Horebe?','Numa sarça que ardia e não se consumia','Num redemoinho','Num sonho'],
+'Êx 4':['Quem Deus mandou para falar junto com Moisés?','Arão','Josué','Jetro'],
+'Êx 5':['O que o faraó fez quando Moisés pediu para o povo sair?','Mandou fazerem tijolos sem receber palha','Libertou o povo','Deu presentes a Moisés'],
+'Êx 7':['Na primeira praga, em que se transformou a água do Nilo?','Em sangue','Em lama','Em gelo'],
+'Êx 8':['Que pragas aparecem no capítulo 8?','Rãs, piolhos e moscas','Gafanhotos e trevas','Granizo e úlceras'],
+'Êx 10':['Quantos dias duraram as trevas sobre o Egito?','Três','Sete','Um'],
+'Êx 12':['O que os hebreus passaram nos batentes das portas?','Sangue do cordeiro','Azeite','Água'],
+'Êx 13':['Como Deus guiava o povo de dia e de noite?','Coluna de nuvem e coluna de fogo','Uma estrela','Um anjo com tocha'],
+'Êx 14':['O que Moisés estendeu sobre o mar para que ele se abrisse?','A mão','Uma bandeira','O manto de Arão'],
+'Êx 15':['Quem tomou o tamborim e liderou as mulheres no cântico?','Miriã','Zípora','Débora'],
+'Êx 16':['Que pão Deus fez cair do céu no deserto?','O maná','Pão de trigo','Bolos de mel'],
+'Êx 17':['Enquanto Moisés mantinha as mãos levantadas, quem vencia a batalha?','Israel','Amaleque','Ninguém'],
+'Êx 18':['Quem aconselhou Moisés a dividir o trabalho com juízes?','Jetro, seu sogro','Arão','Josué'],
+'Êx 19':['Em que monte Deus desceu diante do povo?','Sinai','Carmelo','Moriá'],
+'Êx 20':['Qual é o primeiro mandamento?','Não ter outros deuses diante dEle','Não matar','Guardar o sábado'],
+'Êx 24':['Quantos anciãos subiram o monte com Moisés?','Setenta','Doze','Sete'],
+'Êx 25':['Que objeto de madeira coberto de ouro Deus manda fazer primeiro?','A arca','O altar do incenso','O candelabro'],
+'Êx 28':['Que peça das vestes do sumo sacerdote tinha doze pedras?','O peitoral','A mitra','O cinto'],
+'Êx 31':['Quem Deus encheu de sabedoria para as obras do tabernáculo?','Bezalel','Arão','Hur'],
+'Êx 32':['Que ídolo o povo fez enquanto Moisés estava no monte?','Um bezerro de ouro','Uma serpente de bronze','Uma estátua de Baal'],
+'Êx 33':['O que Moisés pediu a Deus: “Mostra-me a tua…”','Glória','Mão','Espada'],
+'Êx 34':['O que aconteceu com o rosto de Moisés ao descer do monte?','Resplandecia','Ficou com uma cicatriz','Envelheceu'],
+'Êx 36':['Por que Moisés mandou o povo parar de trazer ofertas?','Já havia mais do que o necessário','O povo reclamou','Arão pediu'],
+'Êx 40':['O que encheu o tabernáculo quando ficou pronto?','A glória do Senhor','Fumaça de incenso','Água'],
+'Mt 1':['Que nome o anjo mandou José dar ao menino?','Jesus','Emanuel','João'],
+'Mt 2':['Quem veio do Oriente seguindo uma estrela?','Os magos','Os pastores','Os profetas'],
+'Mt 3':['Onde João Batista batizava?','No rio Jordão','No mar da Galileia','No templo'],
+'Mt 4':['Como Jesus respondeu a cada tentação no deserto?','Dizendo “Está escrito”','Fazendo um milagre','Ficando em silêncio'],
+'Mt 5':['Com que palavra começam as frases do início do Sermão do Monte?','Bem-aventurados','Ai de vós','Em verdade'],
+'Mt 6':['Que oração Jesus ensina em Mateus 6?','O Pai Nosso','O Salmo 23','O cântico de Maria'],
+'Mt 7':['Sobre o que o homem prudente construiu sua casa?','Sobre a rocha','Sobre a areia','Sobre o monte'],
+'Mt 8':['O que Jesus fez durante a tempestade no mar?','Repreendeu os ventos e o mar','Mandou remar mais forte','Desceu do barco'],
+'Mt 9':['Qual era o trabalho de Mateus quando Jesus o chamou?','Cobrador de impostos','Pescador','Carpinteiro'],
+'Mt 10':['Quantos apóstolos Jesus enviou neste capítulo?','Doze','Setenta','Sete'],
+'Mt 11':['A quem Jesus diz “Vinde a mim… e eu vos aliviarei”?','Aos cansados e sobrecarregados','Aos ricos','Aos fariseus'],
+'Mt 12':['Que sinal Jesus disse que seria dado àquela geração?','O sinal do profeta Jonas','O sinal de Moisés','Nenhum sinal, nunca'],
+'Mt 13':['Na parábola do semeador, o que é a semente?','A palavra do reino','O dinheiro','O trabalho'],
+'Mt 14':['Quantos homens Jesus alimentou com cinco pães e dois peixes?','Cerca de cinco mil','Quatro mil','Cem'],
+'Mt 15':['Quem disse que até os cachorrinhos comem as migalhas da mesa?','A mulher cananeia','Marta','A samaritana'],
+'Mt 16':['O que Pedro respondeu à pergunta “quem vocês dizem que eu sou?”','Tu és o Cristo, o Filho do Deus vivo','Um dos profetas','Elias'],
+'Mt 17':['Quem apareceu com Jesus na transfiguração?','Moisés e Elias','Abraão e Davi','Isaías e Jeremias'],
+'Mt 18':['Quantas vezes Jesus disse que devemos perdoar?','Setenta vezes sete','Sete vezes','Três vezes'],
+'Mt 19':['O que Jesus mandou o jovem rico fazer?','Vender o que tinha e dar aos pobres','Guardar seu dinheiro','Construir uma sinagoga'],
+'Mt 20':['Na parábola, quanto recebeu quem trabalhou só a última hora?','O mesmo que os primeiros','A metade','Nada'],
+'Mt 21':['Em que Jesus entrou em Jerusalém?','Num jumentinho','Num cavalo','Numa carruagem'],
+'Mt 22':['Qual é o grande mandamento, segundo Jesus?','Amar a Deus de todo o coração, alma e entendimento','Guardar o sábado','Dar o dízimo'],
+'Mt 23':['A quem Jesus chama de “sepulcros caiados”?','Aos escribas e fariseus hipócritas','Aos romanos','Aos publicanos'],
+'Mt 24':['Sobre o dia e a hora da sua vinda, Jesus disse que…','Ninguém sabe, nem os anjos do céu','Seria dali a um ano','Os discípulos saberiam'],
+'Mt 25':['Na parábola das dez virgens, o que faltou às insensatas?','Azeite','Lâmpadas','Convites'],
+'Mt 26':['Por quanto Judas aceitou entregar Jesus?','Trinta moedas de prata','Cem denários','Dez moedas de ouro'],
+'Mt 27':['Quem foi obrigado a carregar a cruz de Jesus?','Simão de Cirene','Pedro','José de Arimateia'],
+'Mt 28':['Quem foi ao sepulcro no primeiro dia da semana?','Maria Madalena e a outra Maria','Pedro e João','Os onze discípulos'],
+'Mc 1':['Quais pescadores Jesus chamou primeiro?','Simão e André','Tiago e Mateus','Filipe e Natanael'],
+'Mc 2':['Como os amigos levaram o paralítico até Jesus?','Desceram-no pelo telhado','Pela porta dos fundos','Pela janela'],
+'Mc 3':['Jesus curou num sábado um homem que tinha a mão…','Ressequida','Quebrada','Sangrando'],
+'Mc 4':['O que Jesus fazia no barco antes de acalmar a tempestade?','Dormia sobre uma almofada','Orava','Remava'],
+'Mc 5':['Há quantos anos a mulher sofria de hemorragia?','Doze','Sete','Trinta'],
+'Mc 6':['Como João Batista morreu?','Foi decapitado por ordem de Herodes','Foi apedrejado','Foi crucificado'],
+'Mc 7':['Ao curar o surdo, Jesus disse “Efatá”. O que significa?','Abre-te','Levanta-te','Vem'],
+'Mc 8':['Quantos pães havia para alimentar os quatro mil?','Sete','Cinco','Doze'],
+'Mc 9':['O pai do menino disse: “Eu creio; ajuda a minha…”','Incredulidade','Família','Força'],
+'Mc 10':['Quem era o cego de Jericó que gritava “Filho de Davi”?','Bartimeu','Zaqueu','Lázaro'],
+'Mc 11':['O que Jesus fez com os cambistas no templo?','Derrubou as mesas','Pediu uma oferta','Abençoou-os'],
+'Mc 12':['Quanto a viúva pobre colocou na arca das ofertas?','Duas pequenas moedas','Dez moedas','Uma ovelha'],
+'Mc 13':['Jesus disse que o céu e a terra passarão, mas as suas palavras…','Não passarão','Serão esquecidas','Mudarão'],
+'Mc 14':['Quantas vezes Pedro negou Jesus?','Três','Duas','Uma'],
+'Mc 15':['Quem pediu a Pilatos o corpo de Jesus?','José de Arimateia','Nicodemos','Pedro'],
+'Mc 16':['O que as mulheres se perguntavam a caminho do sepulcro?','Quem vai rolar a pedra?','Onde estão os discípulos?','O que os soldados vão dizer?'],
+'Sl 1':['O justo é como uma árvore plantada junto a…','Ribeiros de águas','Uma montanha','Um deserto'],
+'Sl 8':['O que o salmista contempla antes de perguntar “que é o homem”?','Os céus, a lua e as estrelas','O mar','O templo'],
+'Sl 19':['Segundo o Salmo 19, os céus declaram…','A glória de Deus','A ira de Deus','O tempo das colheitas'],
+'Sl 22':['Que frase do Salmo 22 Jesus disse na cruz?','Deus meu, Deus meu, por que me desamparaste?','Está consumado','Pai, perdoa-lhes'],
+'Sl 23':['Complete: “O Senhor é o meu…”','Pastor','Rei','Juiz'],
+'Sl 27':['Complete: “O Senhor é a minha luz e a minha…”','Salvação','Canção','Herança'],
+'Sl 46':['Segundo o Salmo 46, Deus é o nosso refúgio e…','Força','Escudo','Cântico'],
+'Sl 51':['Em que situação Davi escreveu o Salmo 51?','Depois que o profeta Natã o confrontou','Quando fugia de Saul','Na dedicação do templo'],
+'Sl 91':['Quem habita no esconderijo do Altíssimo descansa à sombra do…','Onipotente','Templo','Monte Sião'],
+'Sl 100':['Complete: “Servi ao Senhor com…”','Alegria','Temor e tremor','Silêncio'],
+'Sl 103':['“Bendize, ó minha alma, ao Senhor, e não te esqueças de nenhum dos seus…”','Benefícios','Mandamentos','Profetas'],
+'Sl 119':['Segundo o Salmo 119, o que é lâmpada para os pés?','A palavra de Deus','A lua','O sábio'],
+'Sl 121':['De onde vem o socorro do salmista?','Do Senhor, que fez os céus e a terra','Dos montes','Dos reis'],
+'Sl 139':['O que o Salmo 139 diz sobre Deus?','Que Ele nos conhece por completo e está em todo lugar','Que só está no templo','Que se esqueceu do salmista'],
+'Sl 150':['O que o último salmo convida a fazer?','Tudo o que tem fôlego louve ao Senhor','Fazer silêncio','Oferecer sacrifícios']
+};
+/* Ligações AT ↔ NT: [AT, NT, explicação] */
+const LIG=[
+['Gn 1','Jo 1','“No princípio”: Gênesis abre com a criação; João mostra que tudo foi feito por meio do Verbo, Jesus.'],
+['Gn 2','Mt 19','Jesus cita Gênesis 2 (“os dois serão uma só carne”) ao falar do casamento.'],
+['Gn 3','Rm 5','O pecado entra pelo primeiro Adão; Paulo mostra Cristo como o novo Adão que traz vida.'],
+['Gn 4','Hb 11','Abel é o primeiro da lista dos heróis da fé em Hebreus 11.'],
+['Gn 5','Hb 11','Enoque “andou com Deus”; Hebreus diz que ele agradou a Deus pela fé.'],
+['Gn 6','Mt 24','Jesus compara os dias da sua vinda aos dias de Noé.'],
+['Gn 7','1Pe 3','Pedro liga as águas do dilúvio ao batismo.'],
+['Gn 11','At 2','Em Babel as línguas se dividem; no Pentecostes Deus une povos de várias línguas pelo Espírito.'],
+['Gn 12','Gl 3','A promessa “em ti serão benditas todas as famílias da terra” se cumpre em Cristo, diz Paulo.'],
+['Gn 14','Hb 7','Melquisedeque, rei e sacerdote, é usado em Hebreus como figura do sacerdócio de Jesus.'],
+['Gn 15','Rm 4','“Abrão creu e isso lhe foi contado como justiça” é a base de Paulo sobre a fé.'],
+['Gn 17','Rm 4','A circuncisão veio depois da fé de Abraão: ele é pai de todos os que creem.'],
+['Gn 18','Lc 1','“Há coisa difícil para o Senhor?” ecoa no anjo a Maria: “para Deus nada é impossível”.'],
+['Gn 19','Lc 17','Jesus manda lembrar da mulher de Ló.'],
+['Gn 21','Gl 4','Paulo usa Sara e Agar, Isaque e Ismael, como figura de duas alianças.'],
+['Gn 22','Hb 11','Abraão oferece Isaque crendo que Deus podia ressuscitá-lo; imagem do Pai que entrega o Filho (Jo 3:16).'],
+['Gn 25','Hb 12','Esaú troca a primogenitura por uma refeição; Hebreus usa o exemplo como alerta.'],
+['Gn 28','Jo 1','Jesus diz a Natanael que verão anjos subindo e descendo sobre o Filho do Homem, como na escada de Jacó.'],
+['Gn 37','At 7','Estêvão conta a história de José, rejeitado pelos irmãos e depois salvador deles.'],
+['Gn 50','Rm 8','“Vocês planejaram o mal, Deus o tornou em bem” ecoa em “todas as coisas cooperam para o bem”.'],
+['Jó 1','Tg 5','Tiago cita a paciência de Jó e o fim que o Senhor lhe deu.'],
+['Jó 19','1Co 15','“Eu sei que o meu Redentor vive” aponta para a ressurreição que Paulo explica.'],
+['Êx 2','Hb 11','Hebreus 11 conta a fé de Moisés, que preferiu sofrer com o povo de Deus.'],
+['Êx 3','Jo 8','Deus se revela como “Eu Sou”; Jesus diz: “antes que Abraão existisse, Eu Sou”.'],
+['Êx 12','1Co 5','O cordeiro da Páscoa: Paulo diz que Cristo, nossa Páscoa, foi sacrificado por nós.'],
+['Êx 12','Jo 19','Nenhum osso do cordeiro podia ser quebrado; João aplica isso a Jesus na cruz.'],
+['Êx 14','1Co 10','Paulo diz que a passagem pelo mar foi como um batismo.'],
+['Êx 16','Jo 6','O maná do deserto; Jesus diz: “Eu sou o pão da vida”.'],
+['Êx 17','1Co 10','A rocha que deu água no deserto: “e a rocha era Cristo”.'],
+['Êx 20','Mt 5','Jesus aprofunda os mandamentos no Sermão do Monte.'],
+['Êx 25','Hb 9','O tabernáculo era cópia do santuário do céu, onde Cristo entrou por nós.'],
+['Êx 34','2Co 3','O rosto brilhante de Moisés e o véu: Paulo compara à glória maior da nova aliança.'],
+['Lv 16','Hb 9','O Dia da Expiação: o sumo sacerdote entrava uma vez por ano; Cristo entrou uma vez por todas.'],
+['Lv 19','Mt 22','“Amarás o teu próximo como a ti mesmo” vem de Levítico 19.'],
+['Lv 23','At 2','O Pentecostes era uma festa de Levítico 23; foi nele que o Espírito Santo veio.'],
+['Nm 14','Hb 3','A incredulidade no deserto vira alerta em Hebreus.'],
+['Nm 21','Jo 3','A serpente de bronze levantada: “assim importa que o Filho do Homem seja levantado”.'],
+['Dt 6','Mc 12','“Ouve, Israel… amarás o Senhor” é o primeiro mandamento citado por Jesus.'],
+['Dt 8','Mt 4','“Nem só de pão viverá o homem”: Jesus responde à tentação com Deuteronômio.'],
+['Dt 18','At 3','Deus levantaria um profeta como Moisés; Pedro diz que é Jesus.'],
+['Js 2','Tg 2','Raabe é citada em Tiago e em Hebreus pela fé que agiu.'],
+['Js 6','Hb 11','As muralhas de Jericó caíram pela fé.'],
+['Rt 4','Mt 1','Rute, Boaz e Obede estão na genealogia de Jesus.'],
+['1Sm 16','Mt 1','Davi, ungido rei, é antepassado de Jesus, o “Filho de Davi”.'],
+['2Sm 7','Lc 1','Deus promete a Davi um trono eterno; o anjo diz a Maria que Jesus receberá o trono de Davi.'],
+['1Rs 17','Lc 4','Jesus lembra de Elias e da viúva de Sarepta.'],
+['1Rs 19','Rm 11','Os sete mil que não se dobraram a Baal: Paulo fala de um remanescente fiel.'],
+['2Rs 2','Mc 9','Elias foi levado ao céu; reaparece com Jesus na transfiguração.'],
+['2Rs 5','Lc 4','Jesus cita Naamã, o sírio curado da lepra.'],
+['Pv 3','Hb 12','“O Senhor corrige a quem ama” é citado em Hebreus 12.'],
+['Pv 25','Rm 12','“Se o teu inimigo tiver fome, dá-lhe de comer” é citado por Paulo.'],
+['Jn 1','Mt 12','Jonas três dias no peixe: Jesus diz que é o sinal da sua morte e ressurreição.'],
+['Am 9','At 15','Tiago cita Amós 9 sobre a restauração da tenda de Davi e a entrada dos gentios.'],
+['Os 11','Mt 2','“Do Egito chamei o meu filho”: Mateus aplica a Jesus, que voltou do Egito.'],
+['Is 6','Jo 12','João diz que Isaías viu a glória de Jesus.'],
+['Is 7','Mt 1','“A virgem conceberá e dará à luz um filho, Emanuel.”'],
+['Is 9','Lc 2','O menino que nasce, Maravilhoso Conselheiro, Príncipe da Paz.'],
+['Is 40','Mc 1','“Voz que clama no deserto”: João Batista prepara o caminho.'],
+['Is 53','At 8','Filipe explica Isaías 53 ao etíope: o servo ferido é Jesus.'],
+['Is 53','1Pe 2','“Pelas suas feridas fostes sarados.”'],
+['Is 61','Lc 4','Jesus lê Isaías 61 na sinagoga e diz: hoje se cumpriu.'],
+['Is 65','Ap 21','Novos céus e nova terra.'],
+['Mq 5','Mt 2','O governante nasceria em Belém.'],
+['Hc 2','Rm 1','“O justo viverá pela fé.”'],
+['Jl 2','At 2','Pedro diz que o Pentecostes é o cumprimento de Joel 2.'],
+['Jr 31','Hb 8','A nova aliança, escrita no coração.'],
+['Jr 31','Mt 2','Raquel chorando por seus filhos: Mateus aplica ao massacre de Belém.'],
+['Ez 34','Jo 10','Deus promete ser o pastor do seu povo; Jesus diz: “Eu sou o bom pastor”.'],
+['Ez 36','Jo 3','Água e Espírito, coração novo: Jesus fala a Nicodemos de nascer de novo.'],
+['Ez 37','Rm 8','Os ossos secos ganham vida pelo Espírito, o mesmo que ressuscitou Jesus.'],
+['Dn 7','Mc 14','Jesus se apresenta como o Filho do Homem que vem com as nuvens.'],
+['Zc 9','Mt 21','O rei vem humilde, montado num jumentinho.'],
+['Zc 11','Mt 27','Trinta moedas de prata.'],
+['Zc 12','Jo 19','“Olharão para aquele a quem traspassaram.”'],
+['Zc 13','Mt 26','“Fere o pastor e as ovelhas se dispersarão.”'],
+['Ml 3','Mc 1','“Envio o meu mensageiro” aponta para João Batista.'],
+['Ml 4','Mt 11','Elias que havia de vir: Jesus diz que é João Batista.'],
+['Sl 2','At 13','“Tu és meu Filho, eu hoje te gerei” é aplicado à ressurreição de Jesus.'],
+['Sl 16','At 2','“Não deixarás o teu Santo ver a corrupção”: Pedro aplica à ressurreição.'],
+['Sl 22','Mt 27','Jesus clama o início do Salmo 22 na cruz; as vestes repartidas também estão no salmo.'],
+['Sl 23','Jo 10','O Senhor é o meu pastor; Jesus, o bom pastor.'],
+['Sl 40','Hb 10','“Eis-me aqui para fazer a tua vontade” é aplicado à vinda de Cristo.'],
+['Sl 69','Jo 2','“O zelo da tua casa me consome”, lembrado quando Jesus purifica o templo.'],
+['Sl 110','Mt 22','“Disse o Senhor ao meu Senhor”: Jesus usa para mostrar quem Ele é.'],
+['Sl 118','1Pe 2','A pedra rejeitada que virou pedra angular.']
+];
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dObj=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=dObj(s);d.setDate(d.getDate()+n);return ymd(d)};
+const today=()=>ymd(new Date());
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3000)}
+const DAYS=build();
+const START='2026-12-09';
+const NAMES={a:HomeStore.nome('a'),b:HomeStore.nome('b')};
+const blank=()=>({lidos:{},quiz:{}});
+const P={a:blank(),b:blank()};
+let me=null,db=null,tab='hoje',vd=1,eraF=-1,quiz=null;
+const todayN=()=>Math.max(1,Math.min(365,Math.round((dObj(today())-dObj(START))/864e5)+1));
+const dateOf=n=>addDays(START,n-1);
+const fmtDate=s=>dObj(s).toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'});
+function refs(list){const out=[];list.forEach(x=>{const l=out[out.length-1];if(l&&l.b===x.b&&l.z===x.c-1)l.z=x.c;else out.push({b:x.b,a:x.c,z:x.c})});return out.map(r=>BK[r.b][0]+' '+r.a+(r.z>r.a?'–'+r.z:'')).join(' · ')}
+const keys=d=>[...d.ot,...d.nt,...d.ps].map(x=>x.b+' '+x.c);
+function ligs(n){const k=new Set(keys(DAYS[n-1]));return LIG.filter(([a,b])=>k.has(a)||k.has(b))}
+function quizFor(n){
+  const d=DAYS[n-1],qs=[];
+  const pickFrom=arr=>{for(const x of arr){const q=QB[x.b+' '+x.c];if(q&&!qs.includes(q)){qs.push(q);return true}}return false};
+  const ot=d.ot,sec=[...d.nt,...d.ps];
+  pickFrom(ot);pickFrom(sec);pickFrom([...ot].reverse());if(qs.length<3)pickFrom([...sec].reverse());
+  const out=qs.slice(0,3).map(q=>({q:q[0],ans:q[1],opts:[q[1],q[2],q[3]]}));
+  const era=d.ot[0].e;
+  if(out.length<3){const others=[0,1,2,3,4,5,6,7,8,9,10].filter(i=>i!==era);const o=[others[(n*3)%others.length],others[(n*7+1)%others.length]];if(o[0]===o[1])o[1]=others[(o[1]+1)%others.length];out.push({q:'Em que época da história de Israel está a leitura do AT deste dia?',ans:E[era],opts:[E[era],E[o[0]],E[o[1]]],auto:1})}
+  if(out.length<3){const b=(d.nt[0]||d.ps[0]||d.ot[0]).b;const pool=Object.keys(BK).filter(x=>x!==b);const o=[pool[(n*5)%pool.length],pool[(n*11+3)%pool.length]];if(o[0]===o[1])o[1]=pool[(n*13+7)%pool.length];out.push({q:d.nt.length?'Que livro do Novo Testamento faz parte da leitura deste dia?':'Que livro faz parte da segunda leitura deste dia?',ans:BK[b][0],opts:[BK[b][0],BK[o[0]][0],BK[o[1]][0]],auto:1})}
+  if(out.length<3){const b=d.ot[0].b;const otb=Object.keys(BK).slice(0,39).filter(x=>x!==b);const o=[otb[(n*3+1)%otb.length],otb[(n*17+5)%otb.length]];if(o[0]===o[1])o[1]=otb[(n*19+2)%otb.length];out.push({q:'Que livro do Antigo Testamento você lê neste dia?',ans:BK[b][0],opts:[BK[b][0],BK[o[0]][0],BK[o[1]][0]],auto:1})}
+  return out.map((x,k)=>{let a=(n*2654435761+k*97+13)>>>0;const rnd=()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};const s=[...x.opts];for(let i=s.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[s[i],s[j]]=[s[j],s[i]]}return{...x,opts:s}});
+}
+function streak(p){let n=0,k=todayN();if(!p.lidos[k])k--;while(k>0&&p.lidos[k]){n++;k--}return n}
+const readCount=p=>Object.keys(p.lidos).length;
+const firstUnread=p=>{for(let i=1;i<=365;i++)if(!p.lidos[i])return i;return 365};
+let saveT=null;
+function save(){const k=me;try{localStorage.setItem('bib_p_'+k,JSON.stringify(P[k]))}catch(e){}clearTimeout(saveT);saveT=setTimeout(async()=>{if(db)try{await db.doc('biblia/'+k).set(JSON.parse(JSON.stringify(P[k])))}catch(e){toast('Não consegui salvar na nuvem agora.')}},600)}
+try{for(const k of['a','b']){const v=JSON.parse(localStorage.getItem('bib_p_'+k)||'null');if(v)P[k]={...blank(),...v}}}catch(e){}
+
+function vHoje(){
+  const d=DAYS[vd-1],p=P[me],o=me==='a'?'b':'a',lido=!!p.lidos[vd],qz=p.quiz[vd],tn=todayN();
+  const secLbl=d.nt.length?'Novo Testamento':d.ps.length?'Salmos':'';
+  const secRef=d.nt.length?refs(d.nt):d.ps.length?refs(d.ps):'';
+  const era=d.ot[0].e;
+  const L=ligs(vd);
+  const atras=tn-readCount(p)-(p.lidos[tn]?0:1);
+  return`<section class="hero"><div class="lbl"><span class="day">Dia ${vd} de 365</span>${esc(fmtDate(dateOf(vd)))}${vd===tn?' · hoje':''}<span class="nav"><button data-go="-1" aria-label="Dia anterior">‹</button><button data-go="1" aria-label="Próximo dia">›</button></span></div>
+  <div class="rd"><div><small>ANTIGO TESTAMENTO · ORDEM HISTÓRICA</small><b>${esc(refs(d.ot))}</b></div>${secRef?`<div><small>${secLbl.toUpperCase()}</small><b>${esc(secRef)}</b></div>`:''}</div>
+  <span class="era">${esc(E[era])}</span>
+  <div class="line" aria-label="Linha do tempo do Antigo Testamento">${E.map((_,i)=>`<i class="${i<era?'on':i===era?'cur':''}" title="${esc(E[i])}"></i>`).join('')}</div>
+  <div class="acts"><button class="hbtn ${lido?'done':''}" data-act="lido">${lido?'✓ Lido':'Marcar como lido'}</button><button class="hbtn ghost" data-act="quiz">${qz?`Provinha: ${qz.ok}/${qz.tot} · refazer`:'Provinha (3 perguntas)'}</button></div>
+  <div class="who">${esc(NAMES[o])} ${P[o].lidos[vd]?'já leu este dia ✓':'ainda não leu este dia'}${P[o].quiz[vd]?' · provinha '+P[o].quiz[vd].ok+'/'+P[o].quiz[vd].tot:''}</div></section>
+  ${atras>0?`<section class="card"><h2>${atras} ${atras>1?'leituras atrasadas':'leitura atrasada'}</h2><p class="note" style="margin:0 0 10px">Sem problema: siga do ponto em que parou, no seu ritmo.</p><button class="qb" data-jump="${firstUnread(p)}">Ir para o dia ${firstUnread(p)}</button></section>`:''}
+  <section class="card"><h2>Ligações entre AT e NT</h2>${L.length?L.map(([a,b,t])=>`<div class="link"><div class="refs"><span>${esc(a.replace(/^(\S+)/,m=>BK[m][0]))}</span>→<span>${esc(b.replace(/^(\S+)/,m=>BK[m][0]))}</span></div><p>${esc(t)}</p></div>`).join(''):`<p class="note" style="margin:0">Nenhuma ligação marcada para este trecho.${(()=>{for(let i=vd+1;i<=365;i++)if(ligs(i).length)return' A próxima aparece no dia '+i+'.';return''})()}</p>`}</section>
+  <section class="card"><h2>Como ler</h2><p class="note" style="margin:0">Leia na sua Bíblia King James em português. O Antigo Testamento segue a ordem em que a história aconteceu: Jó vem junto dos patriarcas, os Salmos e Provérbios ficam perto de Davi e Salomão, e os profetas aparecem na época dos reis em que pregaram.</p></section>`;
+}
+function vPlano(){
+  const tn=todayN();let html=`<div class="seg"><button data-era="-1" aria-pressed="${eraF<0}">Todos</button>${E.map((e,i)=>`<button data-era="${i}" aria-pressed="${eraF===i}">${esc(e)}</button>`).join('')}</div>`;
+  let lastM='';
+  DAYS.forEach((d,i)=>{const n=i+1;if(eraF>=0&&d.ot[0].e!==eraF)return;const ds=dateOf(n),m=dObj(ds).toLocaleDateString('pt-BR',{month:'long',year:'numeric'});if(m!==lastM){html+=`<div class="month">${esc(m.replace(/^./,c=>c.toUpperCase()))}</div>`;lastM=m}
+    const sec=d.nt.length?refs(d.nt):refs(d.ps);
+    html+=`<button class="dayrow ${n===tn?'today':''}" data-jump="${n}"><span class="n">${n}</span><span class="t"><b>${esc(refs(d.ot))}</b><small>${esc(sec)}${sec?' · ':''}${esc(fmtDate(ds))}</small></span><span class="chk"><span class="${P.a.lidos[n]?'y':''}" title="${esc(NAMES.a)}">${esc(NAMES.a[0])}</span><span class="${P.b.lidos[n]?'y b':''}" title="${esc(NAMES.b)}">${esc(NAMES.b[0])}</span></span></button>`});
+  return html;
+}
+function vProg(){
+  const tn=todayN();
+  const box=k=>{const p=P[k],r=readCount(p),qs=Object.values(p.quiz),ok=qs.reduce((s,q)=>s+q.ok,0),tot=qs.reduce((s,q)=>s+q.tot,0);
+    return`<section class="card"><h2>${esc(NAMES[k])}</h2><div class="stats"><div><b>${r}</b><small>de 365 dias lidos</small></div><div><b>${streak(p)}</b><small>dias seguidos</small></div><div><b>${tot?Math.round(ok/tot*100)+'%':'—'}</b><small>acertos nas provinhas</small></div><div><b>${Math.max(0,tn-r)}</b><small>${tn-r===1?'dia':'dias'} para alcançar o plano</small></div></div><div class="bar"><i style="width:${r/365*100}%"></i></div><p class="note" style="margin:8px 0 0">${Math.round(r/365*100)}% da Bíblia${r?' · última leitura: dia '+Math.max(...Object.keys(p.lidos).map(Number)):''}</p></section>`};
+  return`<section class="hero"><div class="lbl">Hoje é o dia ${tn} do plano</div><div class="rd"><div><small>COMEÇO</small><b>${esc(fmtDate(START))} de 2026</b></div><div><small>FIM</small><b>${esc(fmtDate(dateOf(365)))} de 2027</b></div></div></section>${box(me)}${box(me==='a'?'b':'a')}`;
+}
+function render(){
+  if(!me)return;
+  $('meAv').textContent=NAMES[me][0];$('meAv').className='av'+(me==='b'?' b':'');
+  $('view').innerHTML={hoje:vHoje,plano:vPlano,prog:vProg}[tab]();
+  document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-current',t.dataset.tab===tab?'page':'false'));
+}
+function openQuiz(){quiz={n:vd,qs:quizFor(vd),i:0,ok:0,sel:null};drawQuiz();$('scrim').classList.add('on')}
+function drawQuiz(){
+  const q=quiz.qs[quiz.i],s=$('sheet');
+  if(!q){const tot=quiz.qs.length;P[me].quiz[quiz.n]={ok:quiz.ok,tot};save();
+    s.innerHTML=`<div class="grab"></div><div class="end"><div class="qk">Provinha do dia ${quiz.n}</div><b>${quiz.ok}/${tot}</b><p class="note">${quiz.ok===tot?'Perfeito! Você leu com atenção.':quiz.ok?'Bom! Vale reler o trecho que ficou em dúvida.':'Que tal reler e tentar de novo?'}</p></div><button class="btn" data-act="close">Fechar</button>`;render();return}
+  s.innerHTML=`<div class="grab"></div><div class="pdots">${quiz.qs.map((_,i)=>`<i class="${i<quiz.i?'on':''}"></i>`).join('')}</div><div class="qk">Pergunta ${quiz.i+1} de ${quiz.qs.length}${q.auto?' · sobre o plano':''}</div><h3>${esc(q.q)}</h3><div class="opts">${q.opts.map((o,i)=>`<button class="opt" data-opt="${i}">${esc(o)}</button>`).join('')}</div><div id="qf"></div>`;
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.tab){tab=d.tab;render();scrollTo(0,0);return}
+  if(d.go){vd=Math.max(1,Math.min(365,vd+ +d.go));render();return}
+  if(d.jump){vd=+d.jump;tab='hoje';render();scrollTo(0,0);return}
+  if(d.era!==undefined){eraF=+d.era;render();return}
+  if(d.opt!==undefined&&quiz&&quiz.sel==null){const q=quiz.qs[quiz.i];quiz.sel=+d.opt;const ok=q.opts[quiz.sel]===q.ans;if(ok)quiz.ok++;
+    document.querySelectorAll('.opt').forEach((b,i)=>{if(q.opts[i]===q.ans)b.classList.add('right');else if(i===quiz.sel)b.classList.add('wrong')});
+    $('qf').innerHTML=`<button class="btn" data-act="qnext">${quiz.i+1<quiz.qs.length?'Próxima':'Ver resultado'}</button>`;return}
+  const A=d.act;
+  if(A==='qnext'){quiz.i++;quiz.sel=null;drawQuiz();return}
+  if(A==='close'){$('scrim').classList.remove('on');quiz=null;return}
+  if(A==='quiz'){openQuiz();return}
+  if(A==='lido'){const p=P[me];if(p.lidos[vd])delete p.lidos[vd];else{p.lidos[vd]=today();toast('Dia '+vd+' marcado como lido')}save();render();return}
+  if(t.id==='meAv'){HomeStore.logout();return}
+});
+$('scrim').addEventListener('click',e=>{if(e.target===$('scrim')){$('scrim').classList.remove('on');quiz=null}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('scrim').classList.remove('on');quiz=null}});
+(async()=>{
+  const H=await HomeStore.ready;db=H.db;me=H.me;vd=todayN();render();
+  if(db){for(const k of['a','b']){try{db.doc('biblia/'+k).onSnapshot(s=>{if(s.exists){P[k]={...blank(),...JSON.parse(JSON.stringify(s.data()))};try{localStorage.setItem('bib_p_'+k,JSON.stringify(P[k]))}catch(e){}if(!quiz)render()}},()=>{})}catch(e){}}}
+})();
+
+}
+</script>
+</body>
+</html>

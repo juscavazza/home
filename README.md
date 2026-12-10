@@ -10,6 +10,7 @@ Cada pessoa entra com o próprio login, e tudo que um lança o outro vê, com o 
 | `index.html` | Início, Finanças, Tarefas, Agenda e Atividades |
 | `ingles.html` | Inglês: prova de nível, trilha, jogos, fala e leitura |
 | `mandarim.html` | Mandarim do zero: mesma trilha, jogos, fala e leitura do Inglês |
+| `biblia.html` | Bíblia em 1 ano: AT em ordem histórica, NT diário, ligações e provinha |
 | `store.js` | Login e dados (Supabase no GitHub; banco do Claude no claude.ai) |
 | `config.js` | URL e chave do Supabase e e-mails de login |
 | `schema.sql` | Cria a tabela e as regras de acesso no Supabase |

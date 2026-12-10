@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Alencar's Home</title>
-<meta name="claude:search" content="App da casa para duas pessoas, com entrada para cada uma: finanças (renda, contas fixas, gastos, metas de economia), tarefas e consertos da casa, agenda compartilhada e atividades como estudo de mandarim e inglês. Mostra quem lançou cada coisa. Visual preto e branco em cartões, pensado para o celular, como um app de banco.">
+<meta name="claude:search" content="App da casa para duas pessoas, com entrada para cada uma: finanças (renda, contas fixas, gastos, metas de economia), tarefas e consertos da casa, agenda compartilhada e atividades como estudo de mandarim e inglês e um plano de leitura da Bíblia em um ano. Mostra quem lançou cada coisa. Visual preto e branco em cartões, pensado para o celular, como um app de banco.">
 <meta name="theme-color" content="#101214">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Alencar's Home">
@@ -294,6 +294,7 @@ function vInicio(){
   ${prox.length?prox.map(rowEvento).join(''):`<div class="empty">Nenhum compromisso marcado.</div>`}</section>
   <section class="card"><h2>Atividades da semana<button class="act" data-tab="ativ">Ver</button></h2>
   <div class="row"><span class="chip-c" style="background:var(--ink);color:var(--bg);font-family:'Noto Serif SC',serif">学</span><div class="t"><b>Mandarim em Casa</b><small>Do zero: frases, jogos, fala e leitura</small></div><a class="act" href="${MANDARIM_URL}" style="text-decoration:none">Abrir</a></div>
+  <div class="row"><span class="chip-c" style="background:var(--ink);color:var(--bg)">B</span><div class="t"><b>Bíblia em 1 ano</b><small>Leitura do dia e provinha</small></div><a class="act" href="biblia.html" style="text-decoration:none">Abrir</a></div>
   <div class="row"><span class="chip-c" style="background:var(--ink);color:var(--bg)">En</span><div class="t"><b>Inglês em Casa</b><small>Prova de nível, jogos, fala e leitura</small></div><a class="act" href="${INGLES_URL}" style="text-decoration:none">Abrir</a></div>
   ${S.atividades.map(a=>{const n=sem.filter(d=>S.registros.some(r=>r.ativ===a.id&&r.data===d)).length;return`<div class="row"><span class="chip-c" style="background:var(--steel);color:var(--ink)">${esc((a.nome||'?')[0])}</span><div class="t"><b>${esc(a.nome)}</b><small>${n} de ${a.metaSemana||'—'} nesta semana</small></div></div>`}).join('')}</section>
   <section class="card"><h2>Movimento recente</h2>
@@ -388,7 +389,9 @@ function vAgenda(){
 // ---------- views: atividades ----------
 function vAtiv(){
   const sem=semana(),t=today();
-  return`<section class="hero"><div class="lbl">Idiomas</div><div style="display:flex;align-items:center;gap:14px;margin-top:8px"><span style="width:64px;height:64px;border-radius:18px;background:#fff;color:#101214;display:grid;place-items:center;font:600 34px 'Noto Serif SC',serif;flex:none">学</span><div><div class="big" style="font-size:28px;margin:0">Mandarim em Casa</div><div class="sub">Do zero, no mesmo formato do Inglês: frases para fornecedores, jogos, fala e leitura.</div></div></div>
+  return`<section class="hero"><div class="lbl">Leitura diária</div><div style="display:flex;align-items:center;gap:14px;margin-top:8px"><span style="width:64px;height:64px;border-radius:18px;background:#fff;color:#101214;display:grid;place-items:center;font:700 26px 'Inter Tight',Inter,sans-serif;flex:none">B</span><div><div class="big" style="font-size:28px;margin:0">Bíblia em 1 ano</div><div class="sub">Antigo Testamento em ordem histórica, Novo Testamento todo dia, ligações entre os dois e provinha diária.</div></div></div>
+  <a class="go" href="biblia.html">Abrir a leitura de hoje</a></section>
+  <section class="hero" style="margin-top:12px"><div class="lbl">Idiomas</div><div style="display:flex;align-items:center;gap:14px;margin-top:8px"><span style="width:64px;height:64px;border-radius:18px;background:#fff;color:#101214;display:grid;place-items:center;font:600 34px 'Noto Serif SC',serif;flex:none">学</span><div><div class="big" style="font-size:28px;margin:0">Mandarim em Casa</div><div class="sub">Do zero, no mesmo formato do Inglês: frases para fornecedores, jogos, fala e leitura.</div></div></div>
   <a class="go" href="${MANDARIM_URL}">Abrir o Mandarim</a></section>
   <section class="hero" style="margin-top:12px"><div class="lbl">Idiomas</div><div style="display:flex;align-items:center;gap:14px;margin-top:8px"><span style="width:64px;height:64px;border-radius:18px;background:#fff;color:#101214;display:grid;place-items:center;font:700 26px 'Inter Tight',Inter,sans-serif;flex:none">En</span><div><div class="big" style="font-size:28px;margin:0">Inglês em Casa</div><div class="sub">Prova de nível, trilha do Básico 1 ao Intermediário 3, jogos, pronúncia e leitura com resumo falado.</div></div></div>
   <a class="go" href="${INGLES_URL}">Abrir o Inglês</a></section>
